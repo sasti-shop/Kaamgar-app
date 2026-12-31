@@ -1,170 +1,98 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>लोकल कामगार ऐप</title>
-    <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0 0 75px 0; background: #f1f5f9; color: #1e293b; }
-        .header { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: white; padding: 18px 15px; border-radius: 0 0 18px 18px; box-shadow: 0 4px 12px rgba(37,99,235,0.2); position: sticky; top: 0; z-index: 100; }
-        .header h2 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
-        .header p { margin: 4px 0 0 0; font-size: 13px; opacity: 0.9; }
-        .container { padding: 14px; }
-        .card { background: white; padding: 15px; border-radius: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
-        .featured { border: 2px solid #f59e0b; background: linear-gradient(to bottom right, #fffbeb, #ffffff); position: relative; }
-        .badge { background: #f59e0b; color: #000; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 20px; display: inline-block; margin-bottom: 6px; }
-        input, select { width: 100%; padding: 12px; margin: 6px 0; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; background: #f8fafc; }
-        input:focus, select:focus { outline: none; border-color: #2563eb; background: #fff; }
-        .btn-primary { width: 100%; padding: 13px; background: #2563eb; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px; }
-        .action-row { display: flex; gap: 8px; margin-top: 12px; }
-        .btn-call { flex: 1; background: #16a34a; color: white; text-decoration: none; text-align: center; padding: 10px; border-radius: 10px; font-weight: bold; font-size: 14px; }
-        .btn-wa { flex: 1; background: #0d9488; color: white; text-decoration: none; text-align: center; padding: 10px; border-radius: 10px; font-weight: bold; font-size: 14px; }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid #e2e8f0; padding: 8px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 100; }
-        .nav-item { flex: 1; text-align: center; color: #64748b; font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px; }
-        .nav-item.active { color: #2563eb; }
-        .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
-        .loader { text-align: center; padding: 30px; color: #64748b; font-weight: 500; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>लोकल कामगार ऐप</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:sans-serif;margin:0;padding:0 0 75px 0;background:#f1f5f9;color:#1e293b}
+.header{background:#2563eb;color:white;padding:16px;border-radius:0 0 16px 16px;position:sticky;top:0;z-index:100}
+.container{padding:14px}
+.card{background:white;padding:14px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,0.05)}
+.featured{border:2px solid #f59e0b;background:#fffbeb}
+.badge{background:#f59e0b;color:#000;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:12px;display:inline-block;margin-bottom:5px}
+input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #cbd5e1;font-size:15px}
+.btn-primary{width:100%;padding:12px;background:#2563eb;color:white;border:none;border-radius:8px;font-size:16px;font-weight:bold;margin-top:8px}
+.action-row{display:flex;gap:8px;margin-top:10px}
+.btn-call{flex:1;background:#16a34a;color:white;text-decoration:none;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:14px}
+.btn-chat{flex:1;background:#2563eb;color:white;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:14px;border:none}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;border-top:1px solid #e2e8f0;padding:8px 0;z-index:100}
+.nav-item{flex:1;text-align:center;color:#64748b;font-size:12px;font-weight:bold}
+.nav-item.active{color:#2563eb}
+.chat-modal{display:none;position:fixed;inset:0;background:#f8fafc;z-index:999;flex-direction:column}
+.chat-header{background:#1d4ed8;color:white;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.chat-messages{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg-bubble{max-width:80%;padding:10px 14px;border-radius:12px;font-size:14px}
+.msg-me{background:#2563eb;color:white;align-self:flex-end}
+.msg-other{background:#e2e8f0;color:#0f172a;align-self:flex-start}
+.chat-input-area{background:white;padding:10px;border-top:1px solid #cbd5e1;display:flex;gap:6px}
+</style>
 </head>
 <body>
-
-<div class="header">
-    <h2>🛠️ लोकल कामगार ऐप</h2>
-    <p>आपके शहर के भरोसेमंद मिस्त्री, प्लंबर और मज़दूर</p>
-</div>
-
+<div class="header"><h2 style="margin:0">🛠️ लोकल कामगार ऐप</h2><p style="margin:3px 0 0;font-size:13px">मिस्त्री, प्लंबर और मज़दूर खोजें</p></div>
 <div class="container">
-    <!-- TAB 1: FIND WORKERS -->
-    <div id="tab-find">
-        <div class="card">
-            <select id="search-cat" onchange="loadWorkers()">
-                <option value="">🔍 सभी काम (All Categories)</option>
-                <option value="मिस्त्री">🧱 मिस्त्री (Mason)</option>
-                <option value="मज़दूर">👷 मज़दूर (Labour)</option>
-                <option value="प्लंबर">🚰 प्लंबर (Plumber)</option>
-                <option value="इलेक्ट्रीशियन">⚡ इलेक्ट्रीशियन (Electrician)</option>
-                <option value="पेंटर">🎨 पेंटर (Painter)</option>
-            </select>
-            <input type="text" id="search-area" placeholder="📍 अपना एरिया या मोहल्ला लिखें..." onkeyup="loadWorkers()">
-        </div>
-        <div id="workers-list"><div class="loader">⏳ कामगारों की लिस्ट लोड हो रही है...</div></div>
-    </div>
-
-    <!-- TAB 2: REGISTER WORKER -->
-    <div id="tab-join" style="display:none;">
-        <div class="card">
-            <h3 style="margin-top:0;">👷 नया कामगार रजिस्ट्रेशन</h3>
-            <input type="text" id="w-name" placeholder="पूरा नाम">
-            <select id="w-cat">
-                <option value="मिस्त्री">🧱 मिस्त्री</option>
-                <option value="मज़दूर">👷 मज़दूर</option>
-                <option value="प्लंबर">🚰 प्लंबर</option>
-                <option value="इलेक्ट्रीशियन">⚡ इलेक्ट्रीशियन</option>
-                <option value="पेंटर">🎨 पेंटर</option>
-            </select>
-            <input type="text" id="w-area" placeholder="आपका एरिया / शहर">
-            <input type="tel" id="w-phone" placeholder="10-अंकों का मोबाइल नंबर">
-            <input type="number" id="w-rate" placeholder="रोज़ाना रेट / दिहाड़ी (₹)">
-            
-            <div class="card featured" style="margin-top:12px;">
-                <span class="badge">⭐ SPECIAL OFFER</span>
-                <h4 style="margin:4px 0;">अपनी प्रोफ़ाइल सबसे ऊपर दिखाएं!</h4>
-                <p style="font-size:13px; color:#475569; margin:4px 0 10px 0;">सिर्फ ₹49/महीना देकर Verified बैज पाएं और सबसे ज़्यादा काम पाएं।</p>
-                <a href="upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am=49&cu=INR" class="btn-call" style="display:block; background:#f59e0b; color:#000; margin-bottom:8px;">💳 ₹49 UPI से पेमेंट करें</a>
-                <input type="text" id="w-utr" placeholder="12-अंकों का UTR नंबर (पेमेंट के बाद डालें)">
-            </div>
-
-            <button class="btn-primary" onclick="registerWorker()">✅ प्रोफ़ाइल सबमिट करें</button>
-        </div>
-    </div>
-
-    <!-- TAB 3: HELP & INFO -->
-    <div id="tab-help" style="display:none;">
-        <div class="card">
-            <h3 style="margin-top:0;">ℹ️ ऐप के बारे में</h3>
-            <p style="font-size:14px; line-height:1.5; color:#475569;">यह ऐप ग्राहकों को सीधे लोकल कारीगरों और मज़दूरों से जोड़ता है। किसी भी काम के लिए सीधे फ़ोन या WhatsApp करें।</p>
-            <hr style="border:0; border-top:1px solid #e2e8f0; margin:15px 0;">
-            <h4>📞 कस्टमर सपोर्ट / पेमेंट मदद</h4>
-            <p style="font-size:13px; color:#475569;">अगर आपने ₹49 पेमेंट कर दिया है और प्रोफ़ाइल अभी तक Featured नहीं हुई है, तो संपर्क करें:</p>
-            <a href="https://wa.me" class="btn-wa" style="display:block;">💬 WhatsApp पर सहायता लें</a>
-        </div>
-    </div>
+<div id="tab-find">
+<div class="card">
+<select id="search-cat" onchange="loadWorkers()"><option value="">🔍 सभी काम</option><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option></select>
+<input type="text" id="search-area" placeholder="📍 एरिया का नाम..." onkeyup="loadWorkers()">
 </div>
-
-<!-- BOTTOM NAVIGATION BAR -->
+<div id="workers-list">लोड हो रहा है...</div>
+</div>
+<div id="tab-join" style="display:none">
+<div class="card">
+<h3>👷 नया रजिस्ट्रेशन</h3>
+<input type="text" id="w-name" placeholder="पूरा नाम">
+<select id="w-cat"><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option></select>
+<input type="text" id="w-area" placeholder="आपका एरिया">
+<input type="tel" id="w-phone" placeholder="मोबाइल नंबर">
+<input type="number" id="w-rate" placeholder="दिहाड़ी रेट (₹)">
+<div class="card featured"><h4>⭐ सबसे ऊपर दिखें (₹49/महीना)</h4><a href="upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am=49&cu=INR" class="btn-call" style="display:block;background:#f59e0b;color:#000;margin-bottom:8px">💳 ₹49 UPI पेमेंट करें</a><input type="text" id="w-utr" placeholder="12-अंकों का UTR नंबर"></div>
+<button class="btn-primary" onclick="registerWorker()">✅ सबमिट करें</button>
+</div>
+</div>
+<div id="tab-help" style="display:none">
+<div class="card"><h3>💬 कस्टमर सपोर्ट चैट</h3><p>किसी भी मदद के लिए सीधे एडमिन को मैसेज भेजें:</p><button class="btn-chat" style="width:100%" onclick="openChat('admin_support','एडमिन सपोर्ट')">💬 एडमिन से चैट करें</button></div>
+</div>
+</div>
+<div class="chat-modal" id="chat-modal">
+<div class="chat-header"><strong id="chat-title">चैट</strong><button onclick="closeChat()" style="background:#fff;color:#000;border:none;padding:5px 10px;border-radius:6px">✕ बंद करें</button></div>
+<div class="chat-messages" id="chat-messages"></div>
+<div class="chat-input-area"><input type="text" id="chat-sender" placeholder="नाम" style="max-width:90px"><input type="text" id="chat-input" placeholder="मैसेज लिखें..."><button onclick="sendMessage()" style="background:#2563eb;color:#fff;border:none;padding:0 15px;border-radius:8px;font-weight:bold">भेजें</button></div>
+</div>
 <div class="bottom-nav">
-    <div class="nav-item active" id="nav-find" onclick="switchTab('find')">
-        <span class="nav-icon">🔍</span>खोजें
-    </div>
-    <div class="nav-item" id="nav-join" onclick="switchTab('join')">
-        <span class="nav-icon">➕</span>कामगार जुड़ें
-    </div>
-    <div class="nav-item" id="nav-help" onclick="switchTab('help')">
-        <span class="nav-icon">ℹ️</span>मदद
-    </div>
+<div class="nav-item active" id="nav-find" onclick="switchTab('find')">🔍<br>खोजें</div>
+<div class="nav-item" id="nav-join" onclick="switchTab('join')">➕<br>जुड़ें</div>
+<div class="nav-item" id="nav-help" onclick="switchTab('help')">💬<br>मदद</div>
 </div>
-
 <script>
 const API_URL = "https://onrender.com";
-
-function switchTab(tab) {
-    ['find', 'join', 'help'].forEach(t => {
-        document.getElementById('tab-' + t).style.display = (t === tab) ? 'block' : 'none';
-        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
-    });
+let currentChatId = null, chatInterval = null;
+function switchTab(t){['find','join','help'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t)?'block':'none';document.getElementById('nav-'+x).classList.toggle('active',x===t)})}
+async function registerWorker(){
+const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),rate:document.getElementById('w-rate').value.trim(),utr:document.getElementById('w-utr').value.trim()};
+if(!d.name||!d.phone)return alert('नाम और फ़ोन ज़रूरी है');
+await fetch(API_URL+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+alert('सफल!');switchTab('find');loadWorkers();
 }
-
-async function registerWorker() {
-    const data = {
-        name: document.getElementById('w-name').value.trim(),
-        category: document.getElementById('w-cat').value,
-        area: document.getElementById('w-area').value.trim(),
-        phone: document.getElementById('w-phone').value.trim(),
-        rate: document.getElementById('w-rate').value.trim(),
-        utr: document.getElementById('w-utr').value.trim()
-    };
-    if(!data.name || !data.phone || !data.area) return alert('कृपया नाम, एरिया और फ़ोन नंबर ज़रूर भरें!');
-    try {
-        await fetch(`${API_URL}/api/register`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
-        alert('🎉 रजिस्ट्रेशन सफल! आपकी प्रोफ़ाइल जुड़ गई है।');
-        switchTab('find');
-        loadWorkers();
-    } catch(e) {
-        alert('नेटवर्क एरर! कृपया इंटरनेट चेक करें।');
-    }
+async function loadWorkers(){
+const cat=document.getElementById('search-cat').value,area=document.getElementById('search-area').value,div=document.getElementById('workers-list');
+const res=await fetch(API_URL+'/api/workers?category='+encodeURIComponent(cat)+'&area='+encodeURIComponent(area));
+const list=await res.json();
+div.innerHTML=list.length?list.map(w=>`<div class="card ${w.is_featured?'featured':''}">${w.is_featured?'<span class="badge">⭐ VERIFIED</span><br>':''}<strong>${w.name}</strong> (${w.category})<br>📍 ${w.area} | 💰 ₹${w.rate}/दिन<div class="action-row"><a href="tel:${w.phone}" class="btn-call">📞 कॉल</a><button class="btn-chat" onclick="openChat('${w.id}','${w.name.replace(/'/g,'')}')">💬 चैट</button></div></div>`).join(''):'कोई कामगार नहीं मिला';
 }
-
-async function loadWorkers() {
-    const cat = document.getElementById('search-cat').value;
-    const area = document.getElementById('search-area').value;
-    const listDiv = document.getElementById('workers-list');
-    try {
-        const res = await fetch(`${API_URL}/api/workers?category=${encodeURIComponent(cat)}&area=${encodeURIComponent(area)}`);
-        const workers = await res.json();
-        if(workers.length === 0) {
-            listDiv.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">इस एरिया में अभी कोई कामगार नहीं मिला।</div>';
-            return;
-        }
-        listDiv.innerHTML = workers.map(w => `
-            <div class="card ${w.is_featured ? 'featured' : ''}">
-                ${w.is_featured ? '<span class="badge">⭐ VERIFIED TOP WORKER</span><br>' : ''}
-                <div style="font-size:18px; font-weight:bold; color:#0f172a;">${w.name}</div>
-                <div style="font-size:14px; color:#475569; margin-top:4px;">
-                    🛠️ <strong>${w.category}</strong> &nbsp;|&nbsp; 📍 ${w.area}
-                </div>
-                <div style="font-size:15px; font-weight:bold; color:#16a34a; margin-top:4px;">
-                    💰 दिहाड़ी: ₹${w.rate || 'तय करें'}/दिन
-                </div>
-                <div class="action-row">
-                    <a href="tel:${w.phone}" class="btn-call">📞 कॉल करें</a>
-                    <a href="https://wa.me{w.phone.replace(/\D/g,'').slice(-10)}?text=Namaste%20${encodeURIComponent(w.name)},%20mujhe%20kaam%20ke%20liye%20baat%20karni%20hai" class="btn-wa">💬 WhatsApp</a>
-                </div>
-            </div>
-        `).join('');
-    } catch(e) {
-        listDiv.innerHTML = '<div class="card" style="text-align:center; color:red;">सर्वर से जुड़ने में समय लग रहा है, कृपया 5 सेकंड में रिफ्रेश करें...</div>';
-    }
+function openChat(id,name){currentChatId=id;document.getElementById('chat-title').innerText=name;document.getElementById('chat-modal').style.display='flex';loadMessages();chatInterval=setInterval(loadMessages,3000)}
+function closeChat(){document.getElementById('chat-modal').style.display='none';clearInterval(chatInterval)}
+async function loadMessages(){
+if(!currentChatId)return;
+const res=await fetch(API_URL+'/api/chat/'+currentChatId),msgs=await res.json(),box=document.getElementById('chat-messages'),me=document.getElementById('chat-sender').value.trim()||'ग्राहक';
+box.innerHTML=msgs.length?msgs.map(m=>`<div class="msg-bubble ${m.sender===me?'msg-me':'msg-other'}"><strong>${m.sender}:</strong> ${m.text} <small>(${m.time})</small></div>`).join(''):'मैसेज लिखकर बात शुरू करें!';
+}
+async function sendMessage(){
+const inp=document.getElementById('chat-input'),txt=inp.value.trim(),me=document.getElementById('chat-sender').value.trim()||'ग्राहक';
+if(!txt)return;inp.value='';
+await fetch(API_URL+'/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workerId:currentChatId,sender:me,text:txt})});
+loadMessages();
 }
 loadWorkers();
 </script>
