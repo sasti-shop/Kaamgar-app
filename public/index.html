@@ -66,7 +66,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <div class="nav-item" id="nav-help" onclick="switchTab('help')">💬<br>मदद</div>
 </div>
 <script>
-const API_URL = "https://onrender.com";
+const API_URL = "https://" + "kaamgar" + "https://onrender.com";
 let currentChatId = null, chatInterval = null;
 function switchTab(t){['find','join','help'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t)?'block':'none';document.getElementById('nav-'+x).classList.toggle('active',x===t)})}
 async function registerWorker(){
