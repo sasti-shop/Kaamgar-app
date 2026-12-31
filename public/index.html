@@ -82,7 +82,7 @@ async function registerWorker() {
         rate: document.getElementById('w-rate').value
     };
     if(!data.name || !data.phone) return alert('नाम और फ़ोन नंबर ज़रूरी है');
-    await fetch('/api/register', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+    await fetch('https://kaamgar-app.onrender.com/api/register', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
     alert('रजिस्ट्रेशन सफल!');
     location.reload();
 }
@@ -90,7 +90,7 @@ async function registerWorker() {
 async function loadWorkers() {
     const cat = document.getElementById('search-cat').value;
     const area = document.getElementById('search-area').value;
-    const res = await fetch(`/api/workers?category=${cat}&area=${area}`);
+    const res = await fetch(`https://kaamgar-app.onrender.com/api/workers?category=${cat}&area=${area}`);
     const workers = await res.json();
     document.getElementById('workers-list').innerHTML = workers.map(w => `
         <div class="card ${w.is_featured ? 'featured' : ''}">
