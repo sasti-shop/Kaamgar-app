@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>कामगार ऐप - लोकल सर्विस</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 15px; background: #f4f6f9; }
+        .header { background: #2563eb; color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 15px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #ddd; font-weight: bold; cursor: pointer; }
+        .tab.active { background: #2563eb; color: white; }
+        .card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .featured { border: 2px solid #f59e0b; background: #fffbeb; }
+        input, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
+        .btn-call { background: #16a34a; color: white; text-decoration: none; display: inline-block; padding: 8px 15px; border-radius: 6px; font-weight: bold; margin-top: 8px; }
+        .btn-upi { background: #f59e0b; color: black; border: none; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>🛠️ लोकल कामगार ऐप</h2>
+    <p>अपने एरिया के मिस्त्री और मज़दूर खोजें</p>
+</div>
+
+<div class="tabs">
+    <button class="tab active" onclick="showTab('find')">कामगार खोजें</button>
+    <button class="tab" onclick="showTab('join')">कामगार जुड़ें</button>
+</div>
+
+<div id="find-section">
+    <div class="card">
+        <select id="search-cat" onchange="loadWorkers()">
+            <option value="">सभी काम (All Categories)</option>
+            <option value="मिस्त्री">मिस्त्री (Mason)</option>
+            <option value="मज़दूर">मज़दूर (Labour)</option>
+            <option value="प्लंबर">प्लंबर (Plumber)</option>
+            <option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन (Electrician)</option>
+        </select>
+        <input type="text" id="search-area" placeholder="एरिया का नाम लिखें..." onkeyup="loadWorkers()">
+    </div>
+    <div id="workers-list"></div>
+</div>
+
+<div id="join-section" style="display:none;">
+    <div class="card">
+        <h3>नया रजिस्ट्रेशन (फ़्री)</h3>
+        <input type="text" id="w-name" placeholder="पूरा नाम">
+        <select id="w-cat">
+            <option value="मिस्त्री">मिस्त्री</option>
+            <option value="मज़दूर">मज़दूर</option>
+            <option value="प्लंबर">प्लंबर</option>
+            <option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option>
+        </select>
+        <input type="text" id="w-area" placeholder="आपका एरिया / मोहल्ला">
+        <input type="tel" id="w-phone" placeholder="मोबाइल नंबर">
+        <input type="number" id="w-rate" placeholder="रोज़ाना रेट / दिहाड़ी (₹)">
+        <button style="background:#2563eb; color:white; font-weight:bold;" onclick="registerWorker()">रजिस्टर करें</button>
+    </div>
+    <div class="card featured">
+        <h4>⭐ अपनी प्रोफ़ाइल सबसे ऊपर दिखाएं!</h4>
+        <p>सिर्फ ₹49/महीना देकर सबसे ज़्यादा काम पाएं।</p>
+        <a href="upi://pay?pa=YOUR_UPI_ID@okaxis&pn=KaamgarApp&am=49&cu=INR" class="btn-call" style="background:#f59e0b; color:black;">₹49 UPI से पेमेंट करें</a>
+    </div>
+</div>
+
+<script>
+function showTab(tab) {
+    document.getElementById('find-section').style.display = tab === 'find' ? 'block' : 'none';
+    document.getElementById('join-section').style.display = tab === 'join' ? 'block' : 'none';
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+async function registerWorker() {
+    const data = {
+        name: document.getElementById('w-name').value,
+        category: document.getElementById('w-cat').value,
+        area: document.getElementById('w-area').value,
+        phone: document.getElementById('w-phone').value,
+        rate: document.getElementById('w-rate').value
+    };
+    if(!data.name || !data.phone) return alert('नाम और फ़ोन नंबर ज़रूरी है');
+    await fetch('/api/register', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+    alert('रजिस्ट्रेशन सफल!');
+    location.reload();
+}
+
+async function loadWorkers() {
+    const cat = document.getElementById('search-cat').value;
+    const area = document.getElementById('search-area').value;
+    const res = await fetch(`/api/workers?category=${cat}&area=${area}`);
+    const workers = await res.json();
+    document.getElementById('workers-list').innerHTML = workers.map(w => `
+        <div class="card ${w.is_featured ? 'featured' : ''}">
+            <strong>${w.name}</strong> ${w.is_featured ? '⭐ (Verified)' : ''}<br>
+            काम: ${w.category} | एरिया: ${w.area}<br>
+            रेट: ₹${w.rate}/दिन<br>
+            <a href="tel:${w.phone}" class="btn-call">📞 कॉल करें (${w.phone})</a>
+        </div>
+    `).join('');
+}
+loadWorkers();
+</script>
+</body>
+</html>
