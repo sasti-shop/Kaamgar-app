@@ -54,6 +54,27 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <div id="workers-list">लोड हो रहा है...</div>
 </div>
 </div>
+
+<div id="tab-jobs" style="display:none">
+  <div class="card" style="border:2px solid #0d9488">
+    <h3 style="margin:0 0 8px;color:#0f766e">📢 नया काम पोस्ट करें (ग्राहकों के लिए)</h3>
+    <input type="text" id="j-title" placeholder="काम क्या है? (जैसे: 2 मिस्त्री और 4 मज़दूर चाहिए)">
+    <select id="j-cat">
+      <option value="मिस्त्री">🧱 मिस्त्री चाहिए</option>
+      <option value="मज़दूर">👷 मज़दूर चाहिए</option>
+      <option value="प्लंबर">🚰 प्लंबर चाहिए</option>
+      <option value="इलेक्ट्रीशियन">⚡ इलेक्ट्रीशियन चाहिए</option>
+      <option value="कार ड्राइवर">🚗 कार ड्राइवर चाहिए</option>
+      <option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर चाहिए</option>
+    </select>
+    <input type="text" id="j-area" placeholder="📍 काम किस एरिया / मोहल्ले में है?">
+    <input type="text" id="j-budget" placeholder="💰 दिहाड़ी / बजट (जैसे: ₹600/दिन)">
+    <input type="tel" id="j-phone" placeholder="📞 आपका मोबाइल नंबर">
+    <button class="btn-primary" style="background:#0d9488" onclick="postJob()">📢 काम पोस्ट करें</button>
+  </div>
+  <h4 style="margin:12px 4px 8px">📋 उपलब्ध काम (मज़दूर यहाँ से संपर्क करें):</h4>
+  <div id="jobs-list">लोड हो रहा है...</div>
+</div>
 <div id="tab-join" style="display:none">
 <div class="card">
 <h3>👷 नया रजिस्ट्रेशन</h3>
@@ -86,6 +107,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 </div>
 <div class="bottom-nav">
 <div class="nav-item active" id="nav-find" onclick="switchTab('find')">🔍<br>खोजें</div>
+<div class="nav-item" id="nav-jobs" onclick="switchTab('jobs')">📢<br>काम</div>
 <div class="nav-item" id="nav-join" onclick="switchTab('join')">➕<br>जुड़ें</div>
 <div class="nav-item" id="nav-help" onclick="switchTab('help')">💬<br>मदद</div>
 </div>
@@ -93,7 +115,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 const API_URL = "https://" + "kaamgar-app" + ".onrender.com";
 let currentChatId = null, chatInterval = null;
 function updateUpi(){const p=document.getElementById('w-plan').value,b=document.getElementById('upi-btn');b.href='upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am='+p+'&cu=INR';b.innerText='💳 ₹'+p+' UPI पेमेंट करें';}
-function switchTab(t){['find','join','help'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t)?'block':'none';document.getElementById('nav-'+x).classList.toggle('active',x===t)})}
+function switchTab(t){['find','jobs','join','help'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t)?'block':'none';document.getElementById('nav-'+x).classList.toggle('active',x===t)})}
 async function registerWorker(){
 const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),aadhaar:document.getElementById('w-aadhaar').value.trim(),rate:document.getElementById('w-rate').value.trim(),plan:document.getElementById('w-plan').value,utr:document.getElementById('w-utr').value.trim()};
 if(!d.name||!d.phone)return alert('नाम और फ़ोन ज़रूरी है');
@@ -124,7 +146,41 @@ async function customerLogin(){
   const data = await res.json();
   if(data.success){
     localStorage.setItem("kaamgar_customer", JSON.stringify(data.user));
-    checkCustAuth();
+    
+async function postJob(){
+  const u = JSON.parse(localStorage.getItem("kaamgar_customer") || "null");
+  const d = {
+    title: document.getElementById("j-title").value.trim(),
+    category: document.getElementById("j-cat").value,
+    area: document.getElementById("j-area").value.trim(),
+    budget: document.getElementById("j-budget").value.trim(),
+    phone: document.getElementById("j-phone").value.trim() || (u ? u.phone : ""),
+    customerName: u ? u.name : "ग्राहक"
+  };
+  if(!d.title || !d.area || d.phone.length < 10) return alert("कृपया काम, एरिया और 10-अंकों का नंबर ज़रूर भरें!");
+  await fetch(API_URL + "/api/jobs", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d) });
+  alert("✅ आपका काम पोस्ट हो गया है! अब कारीगर आपसे संपर्क करेंगे।");
+  document.getElementById("j-title").value = "";
+  loadJobs();
+}
+async function loadJobs(){
+  const res = await fetch(API_URL + "/api/jobs");
+  const jobs = await res.json();
+  const div = document.getElementById("jobs-list");
+  div.innerHTML = jobs.length ? jobs.map(j => `
+    <div class="card" style="border-left:4px solid #0d9488">
+      <span class="badge" style="background:#ccfbf1;color:#0f766e">🛠️ ${j.category} चाहिए</span> <small style="color:#64748b;float:right">${j.date}</small>
+      <div style="font-size:16px;font-weight:bold;margin:4px 0">${j.title}</div>
+      <div style="font-size:13px;color:#475569">👤 ${j.customerName} | 📍 ${j.area} | 💰 ${j.budget}</div>
+      <div class="action-row">
+        <a href="tel:${j.phone}" class="btn-call">📞 ग्राहक को कॉल करें</a>
+        <button class="btn-chat" onclick="openChat('job_${j.id}', '${j.customerName.replace(/'/g, "")}')">💬 चैट करें</button>
+      </div>
+    </div>`).join("") : "<div class='card'>अभी कोई काम पोस्ट नहीं हुआ है।</div>";
+}
+
+loadJobs();
+checkCustAuth();
   }
 }
 function customerLogout(){

@@ -118,4 +118,22 @@ app.post("/api/customer/login", (req, res) => {
 });
 app.get("/api/customers", (req, res) => res.json(readJSON(CUST_FILE)));
 
+
+const JOB_FILE = "./jobs.json";
+app.post("/api/jobs", (req, res) => {
+    const { title, category, area, budget, phone, customerName } = req.body;
+    if (!title || !phone || !area) return res.status(400).json({ error: "पूरी जानकारी भरें" });
+    const jobs = readJSON(JOB_FILE);
+    const newJob = {
+        id: Date.now(),
+        title, category: category || "मज़दूर", area, budget: budget || "तय करें",
+        phone, customerName: customerName || "ग्राहक",
+        date: new Date().toLocaleDateString("hi-IN")
+    };
+    jobs.unshift(newJob);
+    writeJSON(JOB_FILE, jobs);
+    res.json({ success: true, job: newJob });
+});
+app.get("/api/jobs", (req, res) => res.json(readJSON(JOB_FILE)));
+
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
