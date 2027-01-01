@@ -3,61 +3,110 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Panel - कामगार ऐप</title>
+<title>Admin Dashboard - कामगार ऐप</title>
 <style>
-body{font-family:sans-serif;padding:14px;background:#f1f5f9;margin:0}
-.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:10px;box-shadow:0 2px 5px rgba(0,0,0,0.06)}
-button{padding:8px 12px;border:none;border-radius:6px;color:#fff;font-weight:bold;cursor:pointer;margin:3px 2px}
-input{padding:9px;border:1px solid #cbd5e1;border-radius:6px}
-.chat-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;max-height:220px;overflow-y:auto;margin:8px 0}
+*{box-sizing:border-box}
+body{font-family:sans-serif;padding:12px;background:#f1f5f9;margin:0;color:#1e293b}
+.topbar{background:#1e293b;color:#fff;padding:15px;border-radius:12px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-box{background:#fff;padding:12px 8px;border-radius:10px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,0.05)}
+.stat-num{font-size:20px;font-weight:bold;color:#2563eb}
+.stat-lbl{font-size:11px;color:#64748b;margin-top:2px}
+.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:10px;box-shadow:0 2px 5px rgba(0,0,0,0.05)}
+button{padding:8px 12px;border:none;border-radius:6px;color:#fff;font-weight:bold;cursor:pointer;margin:3px 2px;font-size:13px}
+input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+.chat-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;max-height:180px;overflow-y:auto;margin:8px 0;font-size:13px}
 </style>
 </head>
 <body>
-<h2>🔐 Admin Control & Support Chat</h2>
-<input type="password" id="pass" placeholder="Admin Password (1234)">
-<button style="background:#2563eb" onclick="loadAll()">लॉगिन / रिफ्रेश</button>
 
-<div class="card" style="margin-top:12px;border:2px solid #2563eb">
-<h3 style="margin:0 0 6px">💬 कस्टमर सपोर्ट चैट (Live)</h3>
+<div class="topbar">
+<h2 style="margin:0 0 8px;font-size:18px">📊 KaamgarApp Admin Dashboard</h2>
+<div style="display:flex;gap:6px">
+<input type="password" id="pass" placeholder="Admin Password (1234)" style="flex:1">
+<button style="background:#2563eb" onclick="loadAll()">🔓 लॉगिन / रिफ्रेश</button>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">कुल कारीगर</div></div>
+<div class="stat-box"><div class="stat-num" id="st-feat" style="color:#f59e0b">0</div><div class="stat-lbl">⭐ Featured</div></div>
+<div class="stat-box"><div class="stat-num" id="st-earn" style="color:#16a34a">₹0</div><div class="stat-lbl">कुल कमाई (₹49)</div></div>
+</div>
+
+<div class="card" style="border:2px solid #2563eb">
+<h4 style="margin:0 0 6px">💬 कस्टमर सपोर्ट चैट (Live)</h4>
 <div class="chat-box" id="admin-chat">मैसेज लोड हो रहे हैं...</div>
 <div style="display:flex;gap:6px">
 <input type="text" id="reply-txt" placeholder="यूज़र को जवाब लिखें..." style="flex:1">
-<button style="background:#16a34a" onclick="sendReply()">जवाब भेजें</button>
+<button style="background:#16a34a" onclick="sendReply()">भेजें</button>
 </div>
 </div>
 
-<h3>👷 कामगारों की लिस्ट (Payment & Verify)</h3>
+<div class="card">
+<input type="text" id="admin-search" placeholder="🔍 नाम, फ़ोन या UTR से कारीगर खोजें..." onkeyup="renderList()" style="width:100%">
+</div>
+
 <div id="admin-list"></div>
 
 <script>
-async function loadAll(){loadAdmin();loadSupportChat()}
-async function loadAdmin(){
-const res=await fetch('/api/workers'),workers=await res.json();
-document.getElementById('admin-list').innerHTML=workers.map(w=>`<div class="card"><strong>${w.name}</strong> (${w.category} - ${w.area})<br>फ़ोन: ${w.phone} | रेट: ₹${w.rate}<br><strong>UTR:</strong> <span style="color:#2563eb">${w.utr||'कोई पेमेंट नहीं'}</span> | स्टेटस: ${w.is_featured?'⭐ Featured':'Normal'}<br><button style="background:#16a34a" onclick="toggleFeature('${w.id}',1)">⭐ Featured करें</button><button style="background:#f59e0b;color:#000" onclick="toggleFeature('${w.id}',0)">Normal</button><button style="background:#dc2626" onclick="delWorker('${w.id}')">डिलीट</button></div>`).join('');
+const API_URL = "https://" + "kaamgar-app" + ".onrender.com";
+let allWorkers = [];
+
+async function loadAll(){
+const res=await fetch(API_URL+'/api/workers');
+allWorkers=await res.json();
+const featCount=allWorkers.filter(w=>w.is_featured).length;
+document.getElementById('st-total').innerText=allWorkers.length;
+document.getElementById('st-feat').innerText=featCount;
+document.getElementById('st-earn').innerText='₹'+(featCount*49);
+renderList();
+loadSupportChat();
 }
+
+function renderList(){
+const q=document.getElementById('admin-search').value.toLowerCase();
+const filtered=allWorkers.filter(w=>(w.name+w.phone+w.area+w.utr).toLowerCase().includes(q));
+document.getElementById('admin-list').innerHTML=filtered.map(w=>`
+<div class="card" style="border-left:4px solid ${w.is_featured?'#f59e0b':'#cbd5e1'}">
+<strong>${w.name}</strong> (${w.category} - ${w.area})<br>
+📞 ${w.phone} | 💰 ₹${w.rate}/दिन<br>
+💳 <strong>UTR:</strong> <span style="color:#2563eb">${w.utr||'कोई पेमेंट नहीं'}</span><br>
+<div style="margin-top:6px">
+<button style="background:#16a34a" onclick="toggleFeature('${w.id}',1)">⭐ Verify (₹49)</button>
+<button style="background:#f59e0b;color:#000" onclick="toggleFeature('${w.id}',0)">Normal</button>
+<button style="background:#dc2626" onclick="delWorker('${w.id}')">🗑️ डिलीट</button>
+</div>
+</div>`).join('');
+}
+
 async function toggleFeature(id,status){
 const password=document.getElementById('pass').value;
-const res=await fetch('/api/admin/feature',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status,password})});
-if(res.ok)loadAdmin();else alert('गलत पासवर्ड!');
+const res=await fetch(API_URL+'/api/admin/feature',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status,password})});
+if(res.ok)loadAll();else alert('पहले ऊपर सही Admin Password (1234) डालें!');
 }
+
 async function delWorker(id){
 if(!confirm('पक्का डिलीट करना है?'))return;
 const password=document.getElementById('pass').value;
-const res=await fetch('/api/admin/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,password})});
-if(res.ok)loadAdmin();else alert('गलत पासवर्ड!');
+const res=await fetch(API_URL+'/api/admin/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,password})});
+if(res.ok)loadAll();else alert('पहले ऊपर सही Admin Password (1234) डालें!');
 }
+
 async function loadSupportChat(){
-const res=await fetch('/api/chat/admin_support'),msgs=await res.json();
-document.getElementById('admin-chat').innerHTML=msgs.length?msgs.map(m=>`<div style="margin-bottom:6px"><strong>${m.sender}:</strong> ${m.text} <small style="color:#64748b">(${m.time})</small></div>`).join(''):'अभी कोई सपोर्ट मैसेज नहीं है।';
+const res=await fetch(API_URL+'/api/chat/admin_support'),msgs=await res.json();
+document.getElementById('admin-chat').innerHTML=msgs.length?msgs.map(m=>`<div style="margin-bottom:5px"><strong>${m.sender}:</strong> ${m.text} <small style="color:#64748b">(${m.time})</small></div>`).join(''):'अभी कोई सपोर्ट मैसेज नहीं है।';
 }
+
 async function sendReply(){
 const password=document.getElementById('pass').value;
 if(password!=='1234')return alert('पहले ऊपर Admin Password (1234) डालें!');
 const inp=document.getElementById('reply-txt'),text=inp.value.trim();
 if(!text)return;inp.value='';
-await fetch('/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workerId:'admin_support',sender:'Admin (सपोर्ट)',text})});
+await fetch(API_URL+'/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workerId:'admin_support',sender:'Admin (सपोर्ट)',text})});
 loadSupportChat();
 }
+
 loadAll();
 setInterval(loadSupportChat,4000);
 </script>
