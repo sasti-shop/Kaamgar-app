@@ -19,17 +19,22 @@ function writeJSON(file, data) {
     fs.writeFileSync(file, JSON.stringify(data, null, 2));
 }
 
-// Worker Register
 app.post('/api/register', (req, res) => {
-    const { name, category, area, phone, rate, utr } = req.body;
+    const { name, category, area, phone, rate, plan, utr } = req.body;
     const workers = readJSON(DB_FILE);
-    const newWorker = { id: Date.now(), name, category, area, phone, rate, utr: utr || '', is_featured: 0 };
+    const newWorker = {
+        id: Date.now(),
+        name, category, area, phone, rate,
+        plan: Number(plan) || 49,
+        utr: utr || '',
+        is_featured: 0,
+        expires_at: ''
+    };
     workers.push(newWorker);
     writeJSON(DB_FILE, workers);
     res.json({ success: true, id: newWorker.id });
 });
 
-// Get Workers
 app.get('/api/workers', (req, res) => {
     const { category, area } = req.query;
     let workers = readJSON(DB_FILE);
@@ -39,7 +44,6 @@ app.get('/api/workers', (req, res) => {
     res.json(workers);
 });
 
-// Send Chat Message
 app.post('/api/chat/send', (req, res) => {
     const { workerId, sender, text } = req.body;
     if (!workerId || !text) return res.status(400).json({ error: "Missing fields" });
@@ -56,27 +60,34 @@ app.post('/api/chat/send', (req, res) => {
     res.json({ success: true, msg: newMsg });
 });
 
-// Get Chat Messages for a Worker
 app.get('/api/chat/:workerId', (req, res) => {
-    const msgs = readJSON(CHAT_FILE).filter(m => m.workerId === String(req.params.workerId));
-    res.json(msgs);
+    res.json(readJSON(CHAT_FILE).filter(m => m.workerId === String(req.params.workerId)));
 });
 
-// Admin Feature
 app.post('/api/admin/feature', (req, res) => {
     const { id, status, password } = req.body;
     if (password !== ADMIN_PASS) return res.status(403).json({ error: "गलत पासवर्ड" });
-    const workers = readJSON(DB_FILE).map(w => w.id == id ? { ...w, is_featured: status } : w);
+    const workers = readJSON(DB_FILE).map(w => {
+        if (w.id == id) {
+            let exp = '';
+            if (status == 1) {
+                const months = w.plan == 150 ? 3 : (w.plan == 100 ? 2 : 1);
+                const d = new Date();
+                d.setMonth(d.getMonth() + months);
+                exp = d.toLocaleDateString('hi-IN');
+            }
+            return { ...w, is_featured: status, expires_at: exp };
+        }
+        return w;
+    });
     writeJSON(DB_FILE, workers);
     res.json({ success: true });
 });
 
-// Admin Delete
 app.post('/api/admin/delete', (req, res) => {
     const { id, password } = req.body;
     if (password !== ADMIN_PASS) return res.status(403).json({ error: "गलत पासवर्ड" });
-    const workers = readJSON(DB_FILE).filter(w => w.id != id);
-    writeJSON(DB_FILE, workers);
+    writeJSON(DB_FILE, readJSON(DB_FILE).filter(w => w.id != id));
     res.json({ success: true });
 });
 

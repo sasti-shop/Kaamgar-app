@@ -47,7 +47,16 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <input type="text" id="w-area" placeholder="आपका एरिया">
 <input type="tel" id="w-phone" placeholder="मोबाइल नंबर">
 <input type="number" id="w-rate" placeholder="दिहाड़ी रेट (₹)">
-<div class="card featured"><h4>⭐ सबसे ऊपर दिखें (₹49/महीना)</h4><a href="upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am=49&cu=INR" class="btn-call" style="display:block;background:#f59e0b;color:#000;margin-bottom:8px">💳 ₹49 UPI पेमेंट करें</a><input type="text" id="w-utr" placeholder="12-अंकों का UTR नंबर"></div>
+<div class="card featured">
+<h4 style="margin:0 0 6px">⭐ सबसे ऊपर दिखें (प्लान चुनें)</h4>
+<select id="w-plan" onchange="updateUpi()">
+  <option value="49">₹49 — 1 महीना (Monthly)</option>
+  <option value="100">₹100 — 2 महीने (2 Months)</option>
+  <option value="150">₹150 — 3 महीने (3 Months)</option>
+</select>
+<a id="upi-btn" href="upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am=49&cu=INR" class="btn-call" style="display:block;background:#f59e0b;color:#000;margin:6px 0 8px">💳 ₹49 UPI पेमेंट करें</a>
+<input type="text" id="w-utr" placeholder="12-अंकों का UTR नंबर">
+</div>
 <button class="btn-primary" onclick="registerWorker()">✅ सबमिट करें</button>
 </div>
 </div>
@@ -68,9 +77,10 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <script>
 const API_URL = "https://" + "kaamgar-app" + ".onrender.com";
 let currentChatId = null, chatInterval = null;
+function updateUpi(){const p=document.getElementById('w-plan').value,b=document.getElementById('upi-btn');b.href='upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am='+p+'&cu=INR';b.innerText='💳 ₹'+p+' UPI पेमेंट करें';}
 function switchTab(t){['find','join','help'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t)?'block':'none';document.getElementById('nav-'+x).classList.toggle('active',x===t)})}
 async function registerWorker(){
-const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),rate:document.getElementById('w-rate').value.trim(),utr:document.getElementById('w-utr').value.trim()};
+const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),rate:document.getElementById('w-rate').value.trim(),plan:document.getElementById('w-plan').value,utr:document.getElementById('w-utr').value.trim()};
 if(!d.name||!d.phone)return alert('नाम और फ़ोन ज़रूरी है');
 await fetch(API_URL+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
 alert('सफल!');switchTab('find');loadWorkers();

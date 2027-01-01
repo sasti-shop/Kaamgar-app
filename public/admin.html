@@ -31,7 +31,7 @@ input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
 <div class="stats">
 <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">कुल कारीगर</div></div>
 <div class="stat-box"><div class="stat-num" id="st-feat" style="color:#f59e0b">0</div><div class="stat-lbl">⭐ Featured</div></div>
-<div class="stat-box"><div class="stat-num" id="st-earn" style="color:#16a34a">₹0</div><div class="stat-lbl">कुल कमाई (₹49)</div></div>
+<div class="stat-box"><div class="stat-num" id="st-earn" style="color:#16a34a">₹0</div><div class="stat-lbl">कुल कमाई</div></div>
 </div>
 
 <div class="card" style="border:2px solid #2563eb">
@@ -59,7 +59,7 @@ allWorkers=await res.json();
 const featCount=allWorkers.filter(w=>w.is_featured).length;
 document.getElementById('st-total').innerText=allWorkers.length;
 document.getElementById('st-feat').innerText=featCount;
-document.getElementById('st-earn').innerText='₹'+(featCount*49);
+const totalEarn=allWorkers.filter(w=>w.is_featured).reduce((s,w)=>s+(Number(w.plan)||49),0);document.getElementById('st-earn').innerText='₹'+totalEarn;
 renderList();
 loadSupportChat();
 }
@@ -71,7 +71,7 @@ document.getElementById('admin-list').innerHTML=filtered.map(w=>`
 <div class="card" style="border-left:4px solid ${w.is_featured?'#f59e0b':'#cbd5e1'}">
 <strong>${w.name}</strong> (${w.category} - ${w.area})<br>
 📞 ${w.phone} | 💰 ₹${w.rate}/दिन<br>
-💳 <strong>UTR:</strong> <span style="color:#2563eb">${w.utr||'कोई पेमेंट नहीं'}</span><br>
+📦 <strong>प्लान:</strong> ₹${w.plan||49} ${w.expires_at?`(वैधता: ${w.expires_at})`:``}<br>💳 <strong>UTR:</strong> <span style="color:#2563eb">${w.utr||'कोई पेमेंट नहीं'}</span><br>
 <div style="margin-top:6px">
 <button style="background:#16a34a" onclick="toggleFeature('${w.id}',1)">⭐ Verify (₹49)</button>
 <button style="background:#f59e0b;color:#000" onclick="toggleFeature('${w.id}',0)">Normal</button>
