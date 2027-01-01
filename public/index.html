@@ -34,7 +34,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <div class="container">
 <div id="tab-find">
 <div class="card">
-<select id="search-cat" onchange="loadWorkers()"><option value="">🔍 सभी काम</option><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option></select>
+<select id="search-cat" onchange="loadWorkers()"><option value="">🔍 सभी काम</option><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option><option value="कार ड्राइवर">🚗 कार ड्राइवर</option><option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर</option><option value="कार ड्राइवर">🚗 कार ड्राइवर (Car Driver)</option><option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर (Truck Driver)</option></select>
 <input type="text" id="search-area" placeholder="📍 एरिया का नाम..." onkeyup="loadWorkers()">
 </div>
 <div id="workers-list">लोड हो रहा है...</div>
@@ -45,7 +45,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <input type="text" id="w-name" placeholder="पूरा नाम">
 <select id="w-cat"><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option></select>
 <input type="text" id="w-area" placeholder="आपका एरिया">
-<input type="tel" id="w-phone" placeholder="मोबाइल नंबर">
+<input type="tel" id="w-phone" placeholder="मोबाइल नंबर"><input type="number" id="w-aadhaar" placeholder="🪪 12-अंकों का आधार नंबर (भरोसे के लिए)">
 <input type="number" id="w-rate" placeholder="दिहाड़ी रेट (₹)">
 <div class="card featured">
 <h4 style="margin:0 0 6px">⭐ सबसे ऊपर दिखें (प्लान चुनें)</h4>
@@ -80,7 +80,7 @@ let currentChatId = null, chatInterval = null;
 function updateUpi(){const p=document.getElementById('w-plan').value,b=document.getElementById('upi-btn');b.href='upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am='+p+'&cu=INR';b.innerText='💳 ₹'+p+' UPI पेमेंट करें';}
 function switchTab(t){['find','join','help'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t)?'block':'none';document.getElementById('nav-'+x).classList.toggle('active',x===t)})}
 async function registerWorker(){
-const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),rate:document.getElementById('w-rate').value.trim(),plan:document.getElementById('w-plan').value,utr:document.getElementById('w-utr').value.trim()};
+const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),aadhaar:document.getElementById('w-aadhaar').value.trim(),rate:document.getElementById('w-rate').value.trim(),plan:document.getElementById('w-plan').value,utr:document.getElementById('w-utr').value.trim()};
 if(!d.name||!d.phone)return alert('नाम और फ़ोन ज़रूरी है');
 await fetch(API_URL+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
 alert('सफल!');switchTab('find');loadWorkers();
@@ -89,7 +89,7 @@ async function loadWorkers(){
 const cat=document.getElementById('search-cat').value,area=document.getElementById('search-area').value,div=document.getElementById('workers-list');
 const res=await fetch(API_URL+'/api/workers?category='+encodeURIComponent(cat)+'&area='+encodeURIComponent(area));
 const list=await res.json();
-div.innerHTML=list.length?list.map(w=>`<div class="card ${w.is_featured?'featured':''}">${w.is_featured?'<span class="badge">⭐ VERIFIED</span><br>':''}<strong>${w.name}</strong> (${w.category})<br>📍 ${w.area} | 💰 ₹${w.rate}/दिन<div class="action-row"><a href="tel:${w.phone}" class="btn-call">📞 कॉल</a><button class="btn-chat" onclick="openChat('${w.id}','${w.name.replace(/'/g,'')}')">💬 चैट</button></div></div>`).join(''):'कोई कामगार नहीं मिला';
+div.innerHTML=list.length?list.map(w=>`<div class="card ${w.is_featured?'featured':''}">${w.is_featured?'<span class="badge">⭐ VERIFIED</span><br>':''}<strong>${w.name}</strong> (${w.category})<br>📍 ${w.area} ${w.aadhaar && w.aadhaar.length>=12 ? "| 🪪 आधार लिंक" : ""} | 💰 ₹${w.rate}/दिन<div class="action-row"><a href="tel:${w.phone}" class="btn-call">📞 कॉल</a><button class="btn-chat" onclick="openChat('${w.id}','${w.name.replace(/'/g,'')}')">💬 चैट</button></div></div>`).join(''):'कोई कामगार नहीं मिला';
 }
 function openChat(id,name){currentChatId=id;document.getElementById('chat-title').innerText=name;document.getElementById('chat-modal').style.display='flex';loadMessages();chatInterval=setInterval(loadMessages,3000)}
 function closeChat(){document.getElementById('chat-modal').style.display='none';clearInterval(chatInterval)}

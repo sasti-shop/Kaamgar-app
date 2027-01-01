@@ -20,13 +20,14 @@ function writeJSON(file, data) {
 }
 
 app.post('/api/register', (req, res) => {
-    const { name, category, area, phone, rate, plan, utr } = req.body;
+    const { name, category, area, phone, rate, plan, utr, aadhaar } = req.body;
     const workers = readJSON(DB_FILE);
     const newWorker = {
         id: Date.now(),
         name, category, area, phone, rate,
         plan: Number(plan) || 49,
         utr: utr || '',
+        aadhaar: aadhaar || '',
         is_featured: 0,
         expires_at: ''
     };

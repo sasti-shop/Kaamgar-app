@@ -70,7 +70,7 @@ const filtered=allWorkers.filter(w=>(w.name+w.phone+w.area+w.utr).toLowerCase().
 document.getElementById('admin-list').innerHTML=filtered.map(w=>`
 <div class="card" style="border-left:4px solid ${w.is_featured?'#f59e0b':'#cbd5e1'}">
 <strong>${w.name}</strong> (${w.category} - ${w.area})<br>
-📞 ${w.phone} | 💰 ₹${w.rate}/दिन<br>
+📞 ${w.phone} | 🪪 आधार: <strong>${w.aadhaar || "नहीं दिया"}</strong> | 💰 ₹${w.rate}/दिन<br>
 📦 <strong>प्लान:</strong> ₹${w.plan||49} ${w.expires_at?`(वैधता: ${w.expires_at})`:``}<br>💳 <strong>UTR:</strong> <span style="color:#2563eb">${w.utr||'कोई पेमेंट नहीं'}</span><br>
 <div style="margin-top:6px">
 <button style="background:#16a34a" onclick="toggleFeature('${w.id}',1)">⭐ Verify (₹49)</button>
