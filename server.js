@@ -29,7 +29,7 @@ app.post('/api/register', (req, res) => {
         utr: utr || '',
         aadhaar: aadhaar || '',
         is_featured: 0,
-        expires_at: ''
+        expires_at: '', exp_ts: 0
     };
     workers.push(newWorker);
     writeJSON(DB_FILE, workers);
@@ -39,6 +39,15 @@ app.post('/api/register', (req, res) => {
 app.get('/api/workers', (req, res) => {
     const { category, area } = req.query;
     let workers = readJSON(DB_FILE);
+    let changed = false;
+    workers = workers.map(w => {
+        if (w.is_featured == 1 && w.exp_ts && Date.now() > w.exp_ts) {
+            changed = true;
+            return { ...w, is_featured: 0, expires_at: "Expired" };
+        }
+        return w;
+    });
+    if (changed) writeJSON(DB_FILE, workers);
     if (category) workers = workers.filter(w => w.category === category);
     if (area) workers = workers.filter(w => w.area.toLowerCase().includes(area.toLowerCase()));
     workers.sort((a, b) => (b.is_featured - a.is_featured) || (b.id - a.id));
@@ -77,7 +86,8 @@ app.post('/api/admin/feature', (req, res) => {
                 d.setMonth(d.getMonth() + months);
                 exp = d.toLocaleDateString('hi-IN');
             }
-            return { ...w, is_featured: status, expires_at: exp };
+            const expTs = status == 1 ? Date.now() + (months * 30 * 24 * 60 * 60 * 1000) : 0;
+            return { ...w, is_featured: status, expires_at: exp, exp_ts: expTs };
         }
         return w;
     });

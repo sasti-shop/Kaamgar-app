@@ -43,15 +43,37 @@ input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
 </div>
 </div>
 
+
+<div style="display:flex;gap:8px;margin-bottom:10px">
+  <button style="flex:1;background:#2563eb;padding:10px" onclick="showSection('workers')">👷 कारीगर लिस्ट</button>
+  <button style="flex:1;background:#0d9488;padding:10px" onclick="showSection('customers')">👥 ग्राहक लिस्ट</button>
+</div>
+<div id="cust-section" style="display:none"></div>
+<div id="worker-section">
 <div class="card">
 <input type="text" id="admin-search" placeholder="🔍 नाम, फ़ोन या UTR से कारीगर खोजें..." onkeyup="renderList()" style="width:100%">
 </div>
 
 <div id="admin-list"></div>
+</div>
 
 <script>
 const API_URL = "https://" + "kaamgar-app" + ".onrender.com";
 let allWorkers = [];
+
+let allCustomers = [];
+function showSection(sec){
+  document.getElementById("worker-section").style.display = sec==="workers" ? "block" : "none";
+  document.getElementById("cust-section").style.display = sec==="customers" ? "block" : "none";
+}
+function renderCustomers(){
+  document.getElementById("cust-section").innerHTML = allCustomers.length ? allCustomers.map(c => `
+    <div class="card" style="border-left:4px solid #0d9488">
+      <strong>👤 ${c.name}</strong> <small style="color:#64748b">(${c.joined || ""})</small><br>
+      📞 <a href="tel:${c.phone}" style="color:#2563eb;font-weight:bold;text-decoration:none">${c.phone}</a> &nbsp;|&nbsp; 📍 ${c.area || "एरिया नहीं दिया"}
+    </div>`).join("") : "<div class='card'>अभी तक किसी ग्राहक ने लॉगिन नहीं किया है।</div>";
+}
+
 
 async function loadAll(){
 const res=await fetch(API_URL+'/api/workers');
@@ -61,7 +83,7 @@ document.getElementById('st-total').innerText=allWorkers.length;
 document.getElementById('st-feat').innerText=featCount;
 const totalEarn=allWorkers.filter(w=>w.is_featured).reduce((s,w)=>s+(Number(w.plan)||49),0);document.getElementById('st-earn').innerText='₹'+totalEarn;
 renderList();
-fetch(API_URL+"/api/customers").then(r=>r.json()).then(c=>document.getElementById("st-cust").innerText=c.length);loadSupportChat();
+fetch(API_URL+"/api/customers").then(r=>r.json()).then(c=>{allCustomers=c;document.getElementById("st-cust").innerText=c.length;renderCustomers();});loadSupportChat();
 }
 
 function renderList(){
