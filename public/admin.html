@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 body{font-family:sans-serif;padding:12px;background:#f1f5f9;margin:0;color:#1e293b}
 .topbar{background:#1e293b;color:#fff;padding:15px;border-radius:12px;margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
 .stat-box{background:#fff;padding:12px 8px;border-radius:10px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,0.05)}
 .stat-num{font-size:20px;font-weight:bold;color:#2563eb}
 .stat-lbl{font-size:11px;color:#64748b;margin-top:2px}
@@ -29,7 +29,7 @@ input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
 </div>
 
 <div class="stats">
-<div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">कुल कारीगर</div></div>
+<div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">कुल कारीगर</div></div><div class="stat-box"><div class="stat-num" id="st-cust" style="color:#0d9488">0</div><div class="stat-lbl">कुल ग्राहक</div></div>
 <div class="stat-box"><div class="stat-num" id="st-feat" style="color:#f59e0b">0</div><div class="stat-lbl">⭐ Featured</div></div>
 <div class="stat-box"><div class="stat-num" id="st-earn" style="color:#16a34a">₹0</div><div class="stat-lbl">कुल कमाई</div></div>
 </div>
@@ -61,7 +61,7 @@ document.getElementById('st-total').innerText=allWorkers.length;
 document.getElementById('st-feat').innerText=featCount;
 const totalEarn=allWorkers.filter(w=>w.is_featured).reduce((s,w)=>s+(Number(w.plan)||49),0);document.getElementById('st-earn').innerText='₹'+totalEarn;
 renderList();
-loadSupportChat();
+fetch(API_URL+"/api/customers").then(r=>r.json()).then(c=>document.getElementById("st-cust").innerText=c.length);loadSupportChat();
 }
 
 function renderList(){

@@ -33,11 +33,26 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <div class="header"><h2 style="margin:0">🛠️ लोकल कामगार ऐप</h2><p style="margin:3px 0 0;font-size:13px">मिस्त्री, प्लंबर और मज़दूर खोजें</p></div>
 <div class="container">
 <div id="tab-find">
+<div id="cust-login-box" class="card" style="border:2px solid #2563eb;text-align:center">
+  <h3 style="margin:0 0 6px;color:#1d4ed8">🔐 मज़दूर / मिस्त्री खोजने के लिए लॉगिन करें</h3>
+  <p style="font-size:13px;color:#64748b;margin:0 0 10px">अपना नाम और मोबाइल नंबर डालें (100% मुफ़्त)</p>
+  <input type="text" id="c-name" placeholder="आपका पूरा नाम">
+  <input type="tel" id="c-phone" placeholder="10-अंकों का मोबाइल नंबर">
+  <input type="text" id="c-area" placeholder="आपका शहर / एरिया">
+  <button class="btn-primary" onclick="customerLogin()">🔓 लॉगिन करें और कामगार देखें</button>
+</div>
+<div id="find-protected" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;background:#e0e7ff;padding:8px 12px;border-radius:8px">
+    <span>👤 स्वागत है, <strong id="logged-cust-name"></strong></span>
+    <button onclick="customerLogout()" style="background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:5px;font-size:11px">लॉगआउट</button>
+  </div>
+
 <div class="card">
 <select id="search-cat" onchange="loadWorkers()"><option value="">🔍 सभी काम</option><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option><option value="कार ड्राइवर">🚗 कार ड्राइवर</option><option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर</option><option value="कार ड्राइवर">🚗 कार ड्राइवर (Car Driver)</option><option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर (Truck Driver)</option></select>
 <input type="text" id="search-area" placeholder="📍 एरिया का नाम..." onkeyup="loadWorkers()">
 </div>
 <div id="workers-list">लोड हो रहा है...</div>
+</div>
 </div>
 <div id="tab-join" style="display:none">
 <div class="card">
@@ -83,7 +98,41 @@ async function registerWorker(){
 const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),aadhaar:document.getElementById('w-aadhaar').value.trim(),rate:document.getElementById('w-rate').value.trim(),plan:document.getElementById('w-plan').value,utr:document.getElementById('w-utr').value.trim()};
 if(!d.name||!d.phone)return alert('नाम और फ़ोन ज़रूरी है');
 await fetch(API_URL+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
-alert('सफल!');switchTab('find');loadWorkers();
+alert('सफल!');switchTab('find');
+function checkCustAuth(){
+  const u = JSON.parse(localStorage.getItem("kaamgar_customer") || "null");
+  if(u){
+    document.getElementById("cust-login-box").style.display = "none";
+    document.getElementById("find-protected").style.display = "block";
+    document.getElementById("logged-cust-name").innerText = u.name;
+    localStorage.setItem("kaamgar_chat_name", u.name);
+    loadWorkers();
+  } else {
+    document.getElementById("cust-login-box").style.display = "block";
+    document.getElementById("find-protected").style.display = "none";
+  }
+}
+async function customerLogin(){
+  const name = document.getElementById("c-name").value.trim();
+  const phone = document.getElementById("c-phone").value.trim();
+  const area = document.getElementById("c-area").value.trim();
+  if(!name || phone.length < 10) return alert("कृपया अपना सही नाम और 10-अंकों का मोबाइल नंबर डालें!");
+  const res = await fetch(API_URL + "/api/customer/login", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ name, phone, area })
+  });
+  const data = await res.json();
+  if(data.success){
+    localStorage.setItem("kaamgar_customer", JSON.stringify(data.user));
+    checkCustAuth();
+  }
+}
+function customerLogout(){
+  localStorage.removeItem("kaamgar_customer");
+  checkCustAuth();
+}
+
+checkCustAuth();
 }
 async function loadWorkers(){
 const cat=document.getElementById('search-cat').value,area=document.getElementById('search-area').value,div=document.getElementById('workers-list');

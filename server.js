@@ -92,4 +92,20 @@ app.post('/api/admin/delete', (req, res) => {
     res.json({ success: true });
 });
 
+
+const CUST_FILE = "./customers.json";
+app.post("/api/customer/login", (req, res) => {
+    const { name, phone, area } = req.body;
+    if (!name || !phone || phone.length < 10) return res.status(400).json({ error: "सही नाम और 10-अंकों का नंबर डालें" });
+    let custs = readJSON(CUST_FILE);
+    let user = custs.find(c => c.phone === phone);
+    if (!user) {
+        user = { id: Date.now(), name, phone, area: area || "", joined: new Date().toLocaleDateString("hi-IN") };
+        custs.push(user);
+        writeJSON(CUST_FILE, custs);
+    }
+    res.json({ success: true, user });
+});
+app.get("/api/customers", (req, res) => res.json(readJSON(CUST_FILE)));
+
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
