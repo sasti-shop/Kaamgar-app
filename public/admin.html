@@ -46,9 +46,10 @@ input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
 
 <div style="display:flex;gap:8px;margin-bottom:10px">
   <button style="flex:1;background:#2563eb;padding:10px" onclick="showSection('workers')">👷 कारीगर लिस्ट</button>
-  <button style="flex:1;background:#0d9488;padding:10px" onclick="showSection('customers')">👥 ग्राहक लिस्ट</button>
+  <button style="flex:1;background:#0d9488;padding:10px" onclick="showSection('customers')">👥 ग्राहक</button><button style="flex:1;background:#d97706;padding:10px" onclick="showSection('jobs')">📢 काम (Jobs)</button>
 </div>
 <div id="cust-section" style="display:none"></div>
+<div id="jobs-section" style="display:none"></div>
 <div id="worker-section">
 <div class="card">
 <input type="text" id="admin-search" placeholder="🔍 नाम, फ़ोन या UTR से कारीगर खोजें..." onkeyup="renderList()" style="width:100%">
@@ -62,9 +63,37 @@ const API_URL = "https://" + "kaamgar-app" + ".onrender.com";
 let allWorkers = [];
 
 let allCustomers = [];
+
+let allJobs = [];
+function renderJobs(){
+  document.getElementById("jobs-section").innerHTML = allJobs.length ? allJobs.map(j => `
+    <div class="card" style="border-left:4px solid ${j.is_urgent?"#dc2626":"#0d9488"}">
+      <strong>${j.title}</strong> (${j.category} - ${j.area})<br>
+      👤 ${j.customerName} | 📞 ${j.phone} | 💰 ${j.budget}<br>
+      💳 <strong>UTR:</strong> <span style="color:#2563eb">${j.utr||"कोई पेमेंट नहीं"}</span><br>
+      <div style="margin-top:6px">
+        <button style="background:#16a34a" onclick="toggleJobUrgent('${j.id}',1)">🚨 Urgent करें (₹49)</button>
+        <button style="background:#f59e0b;color:#000" onclick="toggleJobUrgent('${j.id}',0)">Normal</button>
+        <button style="background:#dc2626" onclick="delJob('${j.id}')">🗑️ डिलीट</button>
+      </div>
+    </div>`).join("") : "<div class='card'>अभी कोई काम पोस्ट नहीं हुआ है।</div>";
+}
+async function toggleJobUrgent(id,status){
+  const password=document.getElementById("pass").value;
+  const res=await fetch(API_URL+"/api/admin/job-urgent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status,password})});
+  if(res.ok)loadAll();else alert("पहले ऊपर सही Admin Password (1234) डालें!");
+}
+async function delJob(id){
+  if(!confirm("पक्का डिलीट करना है?"))return;
+  const password=document.getElementById("pass").value;
+  const res=await fetch(API_URL+"/api/admin/job-delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,password})});
+  if(res.ok)loadAll();else alert("पहले ऊपर सही Admin Password (1234) डालें!");
+}
+
 function showSection(sec){
   document.getElementById("worker-section").style.display = sec==="workers" ? "block" : "none";
   document.getElementById("cust-section").style.display = sec==="customers" ? "block" : "none";
+  document.getElementById("jobs-section").style.display = sec==="jobs" ? "block" : "none";
 }
 function renderCustomers(){
   document.getElementById("cust-section").innerHTML = allCustomers.length ? allCustomers.map(c => `
@@ -81,7 +110,7 @@ allWorkers=await res.json();
 const featCount=allWorkers.filter(w=>w.is_featured).length;
 document.getElementById('st-total').innerText=allWorkers.length;
 document.getElementById('st-feat').innerText=featCount;
-const totalEarn=allWorkers.filter(w=>w.is_featured).reduce((s,w)=>s+(Number(w.plan)||49),0);document.getElementById('st-earn').innerText='₹'+totalEarn;
+const totalEarn=allWorkers.filter(w=>w.is_featured).reduce((s,w)=>s+(Number(w.plan)||49),0);fetch(API_URL+"/api/jobs").then(r=>r.json()).then(j=>{allJobs=j;renderJobs();const jobEarn=j.filter(x=>x.is_urgent).length*49;document.getElementById("st-earn").innerText="₹"+(totalEarn+jobEarn);});
 renderList();
 fetch(API_URL+"/api/customers").then(r=>r.json()).then(c=>{allCustomers=c;document.getElementById("st-cust").innerText=c.length;renderCustomers();});loadSupportChat();
 }

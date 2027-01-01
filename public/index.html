@@ -70,7 +70,15 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
     <input type="text" id="j-area" placeholder="📍 काम किस एरिया / मोहल्ले में है?">
     <input type="text" id="j-budget" placeholder="💰 दिहाड़ी / बजट (जैसे: ₹600/दिन)">
     <input type="tel" id="j-phone" placeholder="📞 आपका मोबाइल नंबर">
-    <button class="btn-primary" style="background:#0d9488" onclick="postJob()">📢 काम पोस्ट करें</button>
+    
+<div class="card featured" style="margin:8px 0">
+  <h4 style="margin:0 0 6px;color:#b45309">🚨 काम को सबसे ऊपर दिखाएं (₹49 Urgent)</h4>
+  <p style="font-size:12px;color:#475569;margin:0 0 8px">ताकि सभी मिस्त्री और मज़दूर सबसे पहले आपका काम देखें:</p>
+  <a href="upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am=49&cu=INR" class="btn-call" style="display:block;background:#f59e0b;color:#000;margin-bottom:8px">💳 ₹49 UPI पेमेंट करें</a>
+  <input type="text" id="j-utr" placeholder="12-अंकों का UTR नंबर (Optional)">
+</div>
+<button class="btn-primary" style="background:#0d9488" onclick="postJob()">📢 काम पोस्ट करें</button>
+
   </div>
   <h4 style="margin:12px 4px 8px">📋 उपलब्ध काम (मज़दूर यहाँ से संपर्क करें):</h4>
   <div id="jobs-list">लोड हो रहा है...</div>
@@ -155,7 +163,7 @@ async function postJob(){
     area: document.getElementById("j-area").value.trim(),
     budget: document.getElementById("j-budget").value.trim(),
     phone: document.getElementById("j-phone").value.trim() || (u ? u.phone : ""),
-    customerName: u ? u.name : "ग्राहक"
+    customerName: u ? u.name : "ग्राहक", utr: document.getElementById("j-utr").value.trim()
   };
   if(!d.title || !d.area || d.phone.length < 10) return alert("कृपया काम, एरिया और 10-अंकों का नंबर ज़रूर भरें!");
   await fetch(API_URL + "/api/jobs", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d) });
@@ -168,7 +176,7 @@ async function loadJobs(){
   const jobs = await res.json();
   const div = document.getElementById("jobs-list");
   div.innerHTML = jobs.length ? jobs.map(j => `
-    <div class="card" style="border-left:4px solid #0d9488">
+    <div class="card ${j.is_urgent ? "featured" : ""}" style="border-left:4px solid ${j.is_urgent ? "#dc2626" : "#0d9488"}">${j.is_urgent ? "<span class='badge' style='background:#dc2626;color:#fff'>🚨 URGENT WORK</span><br>" : ""}
       <span class="badge" style="background:#ccfbf1;color:#0f766e">🛠️ ${j.category} चाहिए</span> <small style="color:#64748b;float:right">${j.date}</small>
       <div style="font-size:16px;font-weight:bold;margin:4px 0">${j.title}</div>
       <div style="font-size:13px;color:#475569">👤 ${j.customerName} | 📍 ${j.area} | 💰 ${j.budget}</div>

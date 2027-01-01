@@ -121,19 +121,34 @@ app.get("/api/customers", (req, res) => res.json(readJSON(CUST_FILE)));
 
 const JOB_FILE = "./jobs.json";
 app.post("/api/jobs", (req, res) => {
-    const { title, category, area, budget, phone, customerName } = req.body;
+    const { title, category, area, budget, phone, customerName, utr } = req.body;
     if (!title || !phone || !area) return res.status(400).json({ error: "पूरी जानकारी भरें" });
     const jobs = readJSON(JOB_FILE);
     const newJob = {
         id: Date.now(),
         title, category: category || "मज़दूर", area, budget: budget || "तय करें",
-        phone, customerName: customerName || "ग्राहक",
+        phone, customerName: customerName || "ग्राहक", utr: utr || "", is_urgent: 0,
         date: new Date().toLocaleDateString("hi-IN")
     };
     jobs.unshift(newJob);
     writeJSON(JOB_FILE, jobs);
     res.json({ success: true, job: newJob });
 });
-app.get("/api/jobs", (req, res) => res.json(readJSON(JOB_FILE)));
+app.get("/api/jobs", (req, res) => {
+    const jobs = readJSON(JOB_FILE).sort((a, b) => (b.is_urgent - a.is_urgent) || (b.id - a.id));
+    res.json(jobs);
+});
+app.post("/api/admin/job-urgent", (req, res) => {
+    const { id, status, password } = req.body;
+    if (password !== ADMIN_PASS) return res.status(403).json({ error: "गलत पासवर्ड" });
+    writeJSON(JOB_FILE, readJSON(JOB_FILE).map(j => j.id == id ? { ...j, is_urgent: status } : j));
+    res.json({ success: true });
+});
+app.post("/api/admin/job-delete", (req, res) => {
+    const { id, password } = req.body;
+    if (password !== ADMIN_PASS) return res.status(403).json({ error: "गलत पासवर्ड" });
+    writeJSON(JOB_FILE, readJSON(JOB_FILE).filter(j => j.id != id));
+    res.json({ success: true });
+});
 
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
