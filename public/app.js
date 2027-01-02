@@ -273,3 +273,31 @@ async function saveWorkerEdit(){
     loadWorkers();
   } catch(e) { alert("❌ एरर: " + e.message); }
 }
+
+
+async function addPermanentRevenue(amt, source, utr){
+  const val = Number(amt) || 0;
+  if(val <= 0) return;
+  try {
+    await db.collection("revenue_logs").add({ amount: val, source, utr: utr || "", createdAt: Date.now() });
+  } catch(e) { console.error(e); }
+}
+const _origRegisterWorker = registerWorker;
+registerWorker = async function(){
+  const planVal = document.getElementById("w-plan").value;
+  const utrVal = document.getElementById("w-utr").value.trim();
+  const prevLen = cachedWorkers.length;
+  await _origRegisterWorker();
+  if(planVal !== "0" && /^\d{12}$/.test(utrVal)){
+    await addPermanentRevenue(planVal, "worker_plan", utrVal);
+  }
+};
+const _origPostJob = postJob;
+postJob = async function(){
+  const utrEl = document.getElementById("j-utr");
+  const utrVal = utrEl ? utrEl.value.trim() : "";
+  await _origPostJob();
+  if(utrVal && /^\d{12}$/.test(utrVal)){
+    await addPermanentRevenue(49, "urgent_job", utrVal);
+  }
+};

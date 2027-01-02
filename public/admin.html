@@ -63,7 +63,34 @@ function renderList(){
   document.getElementById("admin-list").innerHTML=allWorkers.filter(w=>(w.name+w.phone+w.area+w.utr).toLowerCase().includes(q)).map(w=>`<div class="card" style="border-left:4px solid ${w.is_featured?'#f59e0b':'#cbd5e1'}"><div style="display:flex;align-items:center;gap:10px">${w.photo?`<img src="${w.photo}" style="width:50px;height:50px;border-radius:50%;object-fit:cover">`:'👷'}<div><strong>${w.name}</strong> (${w.category} - ${w.area})<br>📞 ${w.phone} | 🪪 ${w.aadhaar||'नहीं'} | 💰 ₹${w.rate}<br>📦 प्लान: ₹${w.plan||49} ${w.expires_at?`(${w.expires_at})`:''} | 💳 UTR: <strong>${w.utr||'नहीं'}</strong></div></div><div style="margin-top:6px"><button style="background:#16a34a" onclick="togF('${w.id}',1)">⭐ Verify</button><button style="background:#f59e0b;color:#000" onclick="togF('${w.id}',0)">Normal</button><button style="background:#dc2626" onclick="delW('${w.id}')">🗑️</button></div></div>`).join("");
 }
 function renderCustomers(){ document.getElementById("cust-section").innerHTML=allCustomers.map(c=>`<div class="card"><strong>👤 ${c.name}</strong> (${c.joined})<br>📞 <a href="tel:${c.phone}">${c.phone}</a> | 📍 ${c.area}<br><button style="background:#dc2626;margin-top:6px" onclick="delC('${c.id||c.phone}')">🗑️ डिलीट</button></div>`).join(""); }
-async function delC(id){ if(!chk()||!confirm("ग्राहक डिलीट करें?"))return; await db.collection("customers").doc(String(id)).delete(); loadAll(); }
+async function delC(id){ if(!chk()||!confirm("ग्राहक डिलीट करें?"))return; await db.collection("customers").doc(String(id)).delete(); loadAll();
+
+async function syncPermanentRevenue(){
+  try {
+    const revSnap = await db.collection("revenue_logs").get();
+    let permTotal = 0;
+    revSnap.forEach(d => { permTotal += Number(d.data().amount || 0); });
+    let activeTotal = 0;
+    if(typeof allWorkers !== "undefined") allWorkers.forEach(w => { if(Number(w.plan) > 0) activeTotal += Number(w.plan); });
+    if(typeof allJobs !== "undefined") allJobs.forEach(j => { if(j.is_urgent) activeTotal += 49; });
+    const finalRev = Math.max(permTotal, activeTotal);
+    const cards = document.querySelectorAll(".stat-card, .card, div");
+    cards.forEach(el => {
+      if(el.innerText && el.innerText.includes("कुल कमाई")){
+        const numEl = el.querySelector("div, h2, h3, strong, span");
+        if(numEl && numEl.innerText.includes("₹")) numEl.innerText = "₹" + finalRev;
+      }
+    });
+  } catch(e) { console.error(e); }
+}
+const _origLoadAll = typeof loadAll === "function" ? loadAll : null;
+if(_origLoadAll){
+  loadAll = async function(){
+    await _origLoadAll();
+    await syncPermanentRevenue();
+  };
+}
+ }
 function renderJobs(){ document.getElementById("jobs-section").innerHTML=allJobs.map(j=>`<div class="card"><strong>${j.title}</strong> (${j.area})<br>👤 ${j.customerName} | 📞 ${j.phone} | UTR: ${j.utr||'नहीं'}<br><button style="background:#16a34a" onclick="togJ('${j.id}',1)">🚨 Urgent</button><button style="background:#dc2626" onclick="delJ('${j.id}')">🗑️</button></div>`).join(""); }
 async function togF(id,st){ if(!chk())return; const w=allWorkers.find(x=>x.id==id); const m=w.plan==150?3:(w.plan==100?2:1); const exp=st?new Date(Date.now()+m*30*86400000).toLocaleDateString("hi-IN"):""; const expTs=st?Date.now()+m*30*86400000:0; await db.collection("workers").doc(String(id)).update({is_featured:st,expires_at:exp,exp_ts:expTs}); loadAll(); }
 async function delW(id){ if(!chk()||!confirm("डिलीट करें?"))return; await db.collection("workers").doc(String(id)).delete(); loadAll(); }
