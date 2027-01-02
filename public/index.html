@@ -225,11 +225,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             const { AdMob } = window.Capacitor.Plugins;
             await AdMob.initialize({ requestTrackingAuthorization: true });
             await AdMob.showBanner({
-                adId: "ca-app-pub-3940256099942544/6300978111",
+                adId: "ca-app-pub-7429629750551431/7694868472",
                 adSize: "BANNER",
                 position: "BOTTOM_CENTER",
                 margin: 60,
-                isTesting: true
+                isTesting: false
             });
         }
     } catch (e) { console.log("AdMob web skip"); }
