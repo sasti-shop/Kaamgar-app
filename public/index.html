@@ -218,6 +218,23 @@ await fetch(API_URL+'/api/chat/send',{method:'POST',headers:{'Content-Type':'app
 loadMessages();
 }
 loadWorkers();
+
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+            const { AdMob } = window.Capacitor.Plugins;
+            await AdMob.initialize({ requestTrackingAuthorization: true });
+            await AdMob.showBanner({
+                adId: "ca-app-pub-3940256099942544/6300978111",
+                adSize: "BANNER",
+                position: "BOTTOM_CENTER",
+                margin: 60,
+                isTesting: true
+            });
+        }
+    } catch (e) { console.log("AdMob web skip"); }
+});
+
 </script>
 </body>
 </html>
