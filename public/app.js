@@ -154,3 +154,55 @@ async function deleteCustProfile(){
     checkCustAuth();
   } catch(e) { alert("❌ एरर: " + e.message); }
 }
+
+
+let cachedJobs = [];
+async function loadJobs(){
+  try {
+    const snap = await db.collection("jobs").orderBy("createdAt", "desc").get();
+    const jobs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    cachedJobs = jobs;
+    document.getElementById("jobs-list").innerHTML = jobs.length ? jobs.map(j => "<div class=\"card "+(j.is_urgent?"featured":"")+"\" style=\"border-left:4px solid "+(j.is_urgent?"#dc2626":"#0d9488")+"\">"+(j.is_urgent?"<span class=\"badge\" style=\"background:#dc2626;color:#fff\">🚨 URGENT WORK</span><br>":"")+"<span class=\"badge\" style=\"background:#ccfbf1;color:#0f766e\">🛠️ "+j.category+" चाहिए</span> <small style=\"float:right\">"+(j.date||"")+"</small><div style=\"font-size:16px;font-weight:bold;margin:4px 0\">"+j.title+"</div><div style=\"font-size:13px;color:#475569\">👤 "+j.customerName+" | 📍 "+j.area+" | 💰 "+j.budget+"</div><div class=\"action-row\"><a href=\"tel:"+j.phone+"\" class=\"btn-call\">📞 कॉल</a><button class=\"btn-chat\" onclick=\"openChat('job_"+j.id+"','"+(j.customerName||"").replace(/'/g,"")+"')\">💬 चैट</button><button style=\"background:#f59e0b;color:#000;border:none;padding:10px;border-radius:8px;font-weight:bold\" onclick=\"openJobEdit('"+j.id+"')\">✏️</button></div></div>").join("") : "<div class=\"card\">अभी कोई काम पोस्ट नहीं हुआ है।</div>";
+  } catch(e) { console.error(e); }
+}
+function openJobEdit(id){
+  const j = cachedJobs.find(x => x.id == id); if(!j) return;
+  document.getElementById("je-id").value = j.id;
+  document.getElementById("je-phone").value = "";
+  document.getElementById("je-title").value = j.title || "";
+  document.getElementById("je-area").value = j.area || "";
+  document.getElementById("je-budget").value = j.budget || "";
+  document.getElementById("job-edit-modal").style.display = "flex";
+}
+async function saveJobEdit(){
+  const id = document.getElementById("je-id").value;
+  const phone = document.getElementById("je-phone").value.trim();
+  const j = cachedJobs.find(x => x.id == id);
+  if(!phone) return alert("रजिस्टर्ड मोबाइल नंबर डालें!");
+  if(!j || j.phone !== phone) return alert("❌ गलत मोबाइल नंबर!");
+  try {
+    await db.collection("jobs").doc(id).update({
+      title: document.getElementById("je-title").value.trim(),
+      area: document.getElementById("je-area").value.trim(),
+      budget: document.getElementById("je-budget").value.trim()
+    });
+    alert("✅ काम अपडेट हो गया!");
+    document.getElementById("job-edit-modal").style.display = "none";
+    loadJobs();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+}
+async function deleteJobProfile(){
+  const id = document.getElementById("je-id").value;
+  const phone = document.getElementById("je-phone").value.trim();
+  const j = cachedJobs.find(x => x.id == id);
+  if(!phone) return alert("डिलीट करने के लिए अपना रजिस्टर्ड मोबाइल नंबर डालें!");
+  if(!j || j.phone !== phone) return alert("❌ गलत मोबाइल नंबर!");
+  if(!confirm("क्या आप वाकई यह काम हमेशा के लिए डिलीट करना चाहते हैं?")) return;
+  try {
+    await db.collection("jobs").doc(id).delete();
+    alert("🗑️ काम डिलीट कर दिया गया है!");
+    document.getElementById("job-edit-modal").style.display = "none";
+    loadJobs();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+}
+loadJobs();
