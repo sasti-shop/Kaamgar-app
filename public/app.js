@@ -321,3 +321,81 @@ checkCustAuth = function(){
   toggleAdminButton();
 };
 toggleAdminButton();
+
+
+registerWorker = async function(){
+  const name = document.getElementById("w-name").value.trim();
+  const category = document.getElementById("w-cat").value.trim();
+  const area = document.getElementById("w-area").value.trim();
+  const phone = document.getElementById("w-phone").value.trim();
+  const aadhaar = document.getElementById("w-aadhaar").value.trim();
+  const rate = document.getElementById("w-rate").value.trim();
+  const plan = document.getElementById("w-plan").value;
+  const utr = document.getElementById("w-utr").value.trim();
+
+  if(!workerPhotoBase64 || !workerPhotoBase64.startsWith("data:image")) return alert("❌ कृपया पहले अपनी लाइव फ़ोटो खींचें!");
+  if(!name || name.length < 2) return alert("❌ कृपया अपना पूरा नाम डालें!");
+  if(!category) return alert("❌ कृपया अपना काम चुनें!");
+  if(!area || area.length < 2) return alert("❌ कृपया अपना एरिया / शहर डालें!");
+  if(!/^\d{10}$/.test(phone)) return alert("❌ कृपया सही 10-अंकों का मोबाइल नंबर डालें!");
+  if(!/^\d{12}$/.test(aadhaar)) return alert("❌ कृपया सही 12-अंकों का आधार नंबर डालें!");
+  if(!rate || Number(rate) <= 0) return alert("❌ कृपया सही दिहाड़ी रेट (₹) डालें!");
+  if(!plan || Number(plan) <= 0) return alert("❌ कृपया पेमेंट प्लान चुनें!");
+  if(!/^\d{12}$/.test(utr)) return alert("❌ बिना पेमेंट के सबमिट नहीं होगा! कृपया पेमेंट करने के बाद सही 12-अंकों का UTR नंबर डालें।");
+
+  try {
+    const dup = await db.collection("workers").where("utr", "==", utr).get();
+    if(!dup.empty) return alert("❌ यह UTR नंबर पहले ही इस्तेमाल हो चुका है! कृपया नया पेमेंट करके सही UTR डालें।");
+
+    const d = { name, category, area, phone, aadhaar, rate, plan, utr, photo: workerPhotoBase64, is_featured: true, createdAt: Date.now() };
+    await db.collection("workers").add(d);
+    await db.collection("revenue_logs").add({ amount: Number(plan), source: "worker_plan", utr, createdAt: Date.now() });
+    localStorage.removeItem("kaamgar_join_draft");
+    localStorage.removeItem("kaamgar_temp_photo");
+    workerPhotoBase64 = "";
+    alert("✅ पेमेंट और रजिस्ट्रेशन सफल!");
+    switchTab("find");
+    loadWorkers();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+};
+
+postJob = async function(){
+  const u = JSON.parse(localStorage.getItem("kaamgar_customer") || "null");
+  const title = document.getElementById("j-title").value.trim();
+  const category = document.getElementById("j-cat").value.trim();
+  const area = document.getElementById("j-area").value.trim();
+  const budget = document.getElementById("j-budget").value.trim();
+  const phone = document.getElementById("j-phone").value.trim() || (u ? u.phone : "");
+  const utrEl = document.getElementById("j-utr");
+  const utr = utrEl ? utrEl.value.trim() : "";
+
+  if(!title || title.length < 3) return alert("❌ कृपया काम का पूरा विवरण लिखें!");
+  if(!category) return alert("❌ कृपया काम की कैटेगरी चुनें!");
+  if(!area || area.length < 2) return alert("❌ कृपया अपना एरिया / शहर डालें!");
+  if(!budget || Number(budget) <= 0) return alert("❌ कृपया सही बजट / रेट (₹) डालें!");
+  if(!/^\d{10}$/.test(phone)) return alert("❌ कृपया सही 10-अंकों का मोबाइल नंबर डालें!");
+  if(utr !== "" && !/^\d{12}$/.test(utr)) return alert("❌ गलत UTR नंबर! Urgent काम के लिए सही 12-अंकों का UTR डालें या इसे खाली छोड़ें।");
+
+  try {
+    if(utr !== ""){
+      const dup = await db.collection("jobs").where("utr", "==", utr).get();
+      if(!dup.empty) return alert("❌ यह UTR नंबर पहले ही इस्तेमाल हो चुका है!");
+    }
+    const d = {
+      title, category, area, budget, phone,
+      customerName: u ? u.name : "ग्राहक",
+      utr, is_urgent: utr !== "",
+      date: new Date().toLocaleDateString("hi-IN"),
+      createdAt: Date.now()
+    };
+    await db.collection("jobs").add(d);
+    if(utr !== ""){
+      await db.collection("revenue_logs").add({ amount: 49, source: "urgent_job", utr, createdAt: Date.now() });
+    }
+    alert("✅ काम पोस्ट हो गया!");
+    document.getElementById("j-title").value = "";
+    document.getElementById("j-budget").value = "";
+    if(utrEl) utrEl.value = "";
+    loadJobs();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+};
