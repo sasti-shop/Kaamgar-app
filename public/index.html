@@ -54,7 +54,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
   </div>
 
 <div class="card">
-<select id="search-cat" onchange="loadWorkers()"><option value="">🔍 सभी काम</option><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option><option value="कार ड्राइवर">🚗 कार ड्राइवर</option><option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर</option><option value="पेंटर">🎨 पेंटर</option><option value="कारपेंटर">🪚 कारपेंटर / बढ़ई</option><option value="AC मैकेनिक">❄️ AC मैकेनिक</option><option value="कार ड्राइवर">🚗 कार ड्राइवर (Car Driver)</option><option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर (Truck Driver)</option><option value="पेंटर">🎨 पेंटर (Painter)</option><option value="कारपेंटर">🪚 कारपेंटर / बढ़ई (Carpenter)</option><option value="AC मैकेनिक">❄️ AC मैकेनिक (AC Mechanic)</option></select>
+<select id="search-cat" onchange="loadWorkers()"><option value="">🔍 सभी काम</option><option value="मिस्त्री">🧱 मिस्त्री</option><option value="मज़दूर">👷 मज़दूर</option><option value="प्लंबर">🚰 प्लंबर</option><option value="इलेक्ट्रीशियन">⚡ इलेक्ट्रीशियन</option><option value="कार ड्राइवर">🚗 कार ड्राइवर</option><option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर</option><option value="पेंटर">🎨 पेंटर</option><option value="कारपेंटर">🪚 कारपेंटर / बढ़ई</option><option value="AC मैकेनिक">❄️ AC मैकेनिक</option></select>
 <input type="text" id="search-area" placeholder="📍 एरिया का नाम..." onkeyup="loadWorkers()">
 </div>
 <div id="workers-list">लोड हो रहा है...</div>
@@ -99,7 +99,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
   <input type="file" id="w-photo" accept="image/*" capture="user" onchange="compressPhoto(this)" style="display:none">
 </div>
 <input type="text" id="w-name" placeholder="पूरा नाम">
-<select id="w-cat"><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option></select>
+<select id="w-cat"><option value="मिस्त्री">🧱 मिस्त्री</option><option value="मज़दूर">👷 मज़दूर</option><option value="प्लंबर">🚰 प्लंबर</option><option value="इलेक्ट्रीशियन">⚡ इलेक्ट्रीशियन</option><option value="कार ड्राइवर">🚗 कार ड्राइवर</option><option value="ट्रक ड्राइवर">🚚 ट्रक ड्राइवर</option><option value="पेंटर">🎨 पेंटर</option><option value="कारपेंटर">🪚 कारपेंटर / बढ़ई</option><option value="AC मैकेनिक">❄️ AC मैकेनिक</option></select>
 <input type="text" id="w-area" placeholder="आपका एरिया">
 <input type="tel" id="w-phone" placeholder="मोबाइल नंबर"><input type="number" id="w-aadhaar" placeholder="🪪 12-अंकों का आधार नंबर (भरोसे के लिए)">
 <input type="number" id="w-rate" placeholder="दिहाड़ी रेट (₹)">

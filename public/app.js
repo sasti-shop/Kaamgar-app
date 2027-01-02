@@ -3,3 +3,80 @@ async function sendLoginOtp(){const name=document.getElementById("c-name").value
 async function registerWorker(){const d={name:document.getElementById("w-name").value.trim(),category:document.getElementById("w-cat").value,area:document.getElementById("w-area").value.trim(),phone:document.getElementById("w-phone").value.trim(),aadhaar:document.getElementById("w-aadhaar").value.trim(),rate:document.getElementById("w-rate").value.trim(),plan:document.getElementById("w-plan").value,utr:document.getElementById("w-utr").value.trim(),photo:workerPhotoBase64,is_featured:document.getElementById("w-plan").value!=="0",createdAt:Date.now()};if(!d.name||d.phone.length<10)return alert("नाम और 10-अंकों का मोबाइल नंबर डालें!");try{await db.collection("workers").add(d);alert("✅ रजिस्ट्रेशन सफल!");switchTab("find");loadWorkers();}catch(e){alert("❌ एरर: "+e.message);}}async function loadWorkers(){const cat=document.getElementById("search-cat")?document.getElementById("search-cat").value:"",area=document.getElementById("search-area")?document.getElementById("search-area").value.trim().toLowerCase():"";try{const snap=await db.collection("workers").get();let list=snap.docs.map(doc=>({id:doc.id,...doc.data()}));if(cat&&cat!=="All"&&cat!=="सभी")list=list.filter(w=>w.category===cat);if(area)list=list.filter(w=>(w.area||"").toLowerCase().includes(area));cachedWorkers=list;document.getElementById("workers-list").innerHTML=list.length?list.map(w=>"<div class=\"card "+(w.is_featured?"featured":"")+"\">"+(w.is_featured?"<span class=\"badge\">⭐ VERIFIED TOP</span><br>":"")+"<div style=\"display:flex;align-items:center;gap:10px\"><img src=\""+(w.photo||"https://flaticon.com")+"\" style=\"width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #2563eb\"><div><strong style=\"font-size:17px\">"+w.name+"</strong> ("+w.category+")<br>📍 "+w.area+(w.aadhaar&&w.aadhaar.length>=12?" | 🪪 आधार लिंक":"")+"<br>💰 ₹"+(w.rate||"तय करें")+"/दिन</div></div><div class=\"action-row\"><a href=\"tel:"+w.phone+"\" class=\"btn-call\">📞 कॉल</a><button class=\"btn-chat\" onclick=\"openChat('"+w.id+"','"+(w.name||"").replace(/'/g,"")+"')\">💬 चैट</button><button style=\"background:#f59e0b;color:#000;border:none;padding:10px;border-radius:8px;font-weight:bold\" onclick=\"editWorkerPrompt('"+w.id+"')\">✏️</button></div></div>").join(""):"<div class=\"card\">कोई कामगार नहीं मिला</div>";}catch(e){console.error(e);}}function editWorkerPrompt(id){const w=cachedWorkers.find(x=>x.id==id);if(!w)return;document.getElementById("ed-id").value=w.id;document.getElementById("ed-name").value=w.name;document.getElementById("ed-cat").value=w.category;document.getElementById("ed-area").value=w.area;document.getElementById("ed-rate").value=w.rate;document.getElementById("edit-modal").style.display="flex";}async function saveWorkerEdit(){const id=document.getElementById("ed-id").value,phone=document.getElementById("ed-phone").value.trim(),w=cachedWorkers.find(x=>x.id==id);if(!phone)return alert("रजिस्टर्ड मोबाइल नंबर डालें!");if(!w||w.phone!==phone)return alert("❌ गलत नंबर!");try{await db.collection("workers").doc(id).update({name:document.getElementById("ed-name").value.trim(),category:document.getElementById("ed-cat").value.trim(),area:document.getElementById("ed-area").value.trim(),rate:document.getElementById("ed-rate").value.trim()});alert("✅ अपडेट हो गया!");document.getElementById("edit-modal").style.display="none";loadWorkers();}catch(e){alert("❌ एरर: "+e.message);}}
 async function postJob(){const u=JSON.parse(localStorage.getItem("kaamgar_customer")||"null");const d={title:document.getElementById("j-title").value.trim(),category:document.getElementById("j-cat").value,area:document.getElementById("j-area").value.trim(),budget:document.getElementById("j-budget").value.trim(),phone:document.getElementById("j-phone").value.trim()||(u?u.phone:""),customerName:u?u.name:"ग्राहक",utr:document.getElementById("j-utr")?document.getElementById("j-utr").value.trim():"",is_urgent:document.getElementById("j-utr")&&document.getElementById("j-utr").value.trim()!=="",date:new Date().toLocaleDateString("hi-IN"),createdAt:Date.now()};if(!d.title||!d.area||d.phone.length<10)return alert("पूरी जानकारी भरें!");try{await db.collection("jobs").add(d);alert("✅ काम पोस्ट हो गया!");document.getElementById("j-title").value="";loadJobs();}catch(e){alert("❌ एरर: "+e.message);}}async function loadJobs(){try{const snap=await db.collection("jobs").orderBy("createdAt","desc").get();const jobs=snap.docs.map(doc=>({id:doc.id,...doc.data()}));document.getElementById("jobs-list").innerHTML=jobs.length?jobs.map(j=>"<div class=\"card "+(j.is_urgent?"featured":"")+"\" style=\"border-left:4px solid "+(j.is_urgent?"#dc2626":"#0d9488")+"\">"+(j.is_urgent?"<span class=\"badge\" style=\"background:#dc2626;color:#fff\">🚨 URGENT WORK</span><br>":"")+"<span class=\"badge\" style=\"background:#ccfbf1;color:#0f766e\">🛠️ "+j.category+" चाहिए</span> <small style=\"float:right\">"+(j.date||"")+"</small><div style=\"font-size:16px;font-weight:bold;margin:4px 0\">"+j.title+"</div><div style=\"font-size:13px;color:#475569\">👤 "+j.customerName+" | 📍 "+j.area+" | 💰 "+j.budget+"</div><div class=\"action-row\"><a href=\"tel:"+j.phone+"\" class=\"btn-call\">📞 कॉल</a><button class=\"btn-chat\" onclick=\"openChat('job_"+j.id+"','"+(j.customerName||"").replace(/'/g,"")+"')\">💬 चैट</button></div></div>").join(""):"<div class=\"card\">अभी कोई काम पोस्ट नहीं हुआ है।</div>";}catch(e){console.error(e);}}function openChat(id,name){currentChatId=id;document.getElementById("chat-title").innerText=name;document.getElementById("chat-modal").style.display="flex";loadMessages();chatInterval=setInterval(loadMessages,3000);}function closeChat(){document.getElementById("chat-modal").style.display="none";clearInterval(chatInterval);}async function loadMessages(){if(!currentChatId)return;try{const snap=await db.collection("chats").doc(currentChatId).collection("messages").orderBy("createdAt","asc").get();const msgs=snap.docs.map(d=>d.data());const box=document.getElementById("chat-messages");const me=document.getElementById("chat-sender").value.trim()||"ग्राहक";box.innerHTML=msgs.length?msgs.map(m=>"<div class=\"msg-bubble "+(m.sender===me?"msg-me":"msg-other")+"\"><strong>"+m.sender+":</strong> "+m.text+" <small>("+m.time+")</small></div>").join(""):"मैसेज लिखकर बात शुरू करें!";}catch(e){console.error(e);}}async function sendMessage(){const inp=document.getElementById("chat-input"),txt=inp.value.trim(),me=document.getElementById("chat-sender").value.trim()||"ग्राहक";if(!txt||!currentChatId)return;inp.value="";try{await db.collection("chats").doc(currentChatId).collection("messages").add({sender:me,text:txt,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),createdAt:Date.now()});loadMessages();}catch(e){console.error(e);}}loadJobs();checkCustAuth();
 function checkCustAuth(){const u=JSON.parse(localStorage.getItem("kaamgar_customer")||"null"),nav=document.querySelector(".bottom-nav");if(u){if(document.getElementById("cust-login-box"))document.getElementById("cust-login-box").style.display="none";if(document.getElementById("find-protected"))document.getElementById("find-protected").style.display="block";if(document.getElementById("logged-cust-name"))document.getElementById("logged-cust-name").innerText=u.name;if(nav)nav.style.display="flex";localStorage.setItem("kaamgar_chat_name",u.name);loadWorkers();}else{switchTab("find");if(document.getElementById("cust-login-box"))document.getElementById("cust-login-box").style.display="block";if(document.getElementById("find-protected"))document.getElementById("find-protected").style.display="none";if(nav)nav.style.display="none";}}checkCustAuth();
+
+
+function switchTab(t){
+  localStorage.setItem("kaamgar_active_tab", t);
+  ["find","jobs","join","help"].forEach(x=>{
+    const el = document.getElementById("tab-"+x), nv = document.getElementById("nav-"+x);
+    if(el) el.style.display = (x===t) ? "block" : "none";
+    if(nv) nv.classList.toggle("active", x===t);
+  });
+  try { history.pushState({tab: t}, ""); } catch(e) {}
+}
+function saveJoinDraft(){
+  const ids = ["w-name","w-cat","w-area","w-phone","w-aadhaar","w-rate","w-plan","w-utr"];
+  const data = {};
+  ids.forEach(id => { const el = document.getElementById(id); if(el) data[id] = el.value; });
+  localStorage.setItem("kaamgar_join_draft", JSON.stringify(data));
+}
+function loadJoinDraft(){
+  try {
+    const data = JSON.parse(localStorage.getItem("kaamgar_join_draft") || "null");
+    if(!data) return;
+    Object.keys(data).forEach(id => { const el = document.getElementById(id); if(el && data[id]) el.value = data[id]; });
+  } catch(e) {}
+}
+["w-name","w-cat","w-area","w-phone","w-aadhaar","w-rate","w-plan","w-utr"].forEach(id => {
+  const el = document.getElementById(id);
+  if(el){ el.addEventListener("input", saveJoinDraft); el.addEventListener("change", saveJoinDraft); }
+});
+async function registerWorker(){
+  const d = {
+    name: document.getElementById("w-name").value.trim(),
+    category: document.getElementById("w-cat").value,
+    area: document.getElementById("w-area").value.trim(),
+    phone: document.getElementById("w-phone").value.trim(),
+    aadhaar: document.getElementById("w-aadhaar").value.trim(),
+    rate: document.getElementById("w-rate").value.trim(),
+    plan: document.getElementById("w-plan").value,
+    utr: document.getElementById("w-utr").value.trim(),
+    photo: workerPhotoBase64,
+    is_featured: document.getElementById("w-plan").value !== "0",
+    createdAt: Date.now()
+  };
+  if(!d.name || d.phone.length < 10) return alert("नाम और 10-अंकों का मोबाइल नंबर डालें!");
+  if(d.plan !== "0"){
+    if(!/^\d{12}$/.test(d.utr)) return alert("❌ गलत UTR नंबर! कृपया पेमेंट रसीद का सही 12-अंकों का UTR नंबर डालें।");
+    const dup = await db.collection("workers").where("utr", "==", d.utr).get();
+    if(!dup.empty) return alert("❌ यह UTR नंबर पहले ही इस्तेमाल हो चुका है!");
+  }
+  try {
+    await db.collection("workers").add(d);
+    localStorage.removeItem("kaamgar_join_draft");
+    alert("✅ रजिस्ट्रेशन सफल!");
+    switchTab("find");
+    loadWorkers();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+}
+function handleAppBack(){
+  const chat = document.getElementById("chat-modal");
+  const edit = document.getElementById("edit-modal");
+  if(chat && chat.style.display === "flex"){ closeChat(); return true; }
+  if(edit && edit.style.display === "flex"){ edit.style.display = "none"; return true; }
+  const cur = localStorage.getItem("kaamgar_active_tab") || "find";
+  if(cur !== "find"){ switchTab("find"); return true; }
+  return false;
+}
+try { history.pushState({tab: "find"}, ""); } catch(e) {}
+window.addEventListener("popstate", function(){
+  if(handleAppBack()){ try { history.pushState({tab: "find"}, ""); } catch(e) {} }
+});
+if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+  window.Capacitor.Plugins.App.addListener("backButton", function(){
+    if(!handleAppBack()) window.Capacitor.Plugins.App.exitApp();
+  });
+}
+loadJoinDraft();
+const savedTab = localStorage.getItem("kaamgar_active_tab");
+if(savedTab && localStorage.getItem("kaamgar_customer")) switchTab(savedTab);
