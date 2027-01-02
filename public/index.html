@@ -94,7 +94,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <h3>👷 नया रजिस्ट्रेशन</h3>
 
 <div style="text-align:center;margin-bottom:10px;background:#f8fafc;padding:10px;border-radius:10px;border:1px dashed #2563eb">
-  <img id="photo-preview" src="https://flaticon.com" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #2563eb;display:block;margin:0 auto 6px"><label for="w-photo" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer">📸 लाइव फ़ोटो खींचें (Camera)</label>
+  <img id="photo-preview" src="https://flaticon.com" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #2563eb;display:block;margin:0 auto 6px"><label for="w-photo" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer">📸 लाइव फ़ोटो खींचें (Camera)</label> <button type="button" id="del-w-photo-btn" onclick="deleteTempPhoto()" style="background:#dc2626;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;margin-left:4px">🗑️ हटाएं</button>
   <input type="file" id="w-photo" accept="image/*" capture="user" onchange="compressPhoto(this)" style="display:none">
 </div>
 <input type="text" id="w-name" placeholder="पूरा नाम">
@@ -141,6 +141,13 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
   <input type="text" id="ed-area" placeholder="नया एरिया">
   <label style="font-size:12px;color:#475569">रोज़ाना रेट / दिहाड़ी (₹):</label>
   <input type="number" id="ed-rate" placeholder="नया रेट (₹)">
+  
+  <div style="text-align:center;margin:8px 0">
+    <img id="ed-photo-preview" src="https://flaticon.com" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #2563eb;display:block;margin:0 auto 6px">
+    <label for="ed-photo" style="background:#2563eb;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;display:inline-block;cursor:pointer">📷 फ़ोटो बदलें</label>
+    <button type="button" onclick="deleteEditPhoto()" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:4px">🗑️ फ़ोटो हटाएं</button>
+    <input type="file" id="ed-photo" accept="image/*" capture="user" onchange="compressEditPhoto(this)" style="display:none">
+  </div>
   <button class="btn-primary" onclick="saveWorkerEdit()">💾 बदलाव सेव करें</button><button onclick="deleteWorkerProfile()" style="width:100%;background:#dc2626;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer">🗑️ प्रोफ़ाइल डिलीट करें</button>
 </div>
 

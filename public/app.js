@@ -206,3 +206,70 @@ async function deleteJobProfile(){
   } catch(e) { alert("❌ एरर: " + e.message); }
 }
 loadJobs();
+
+
+let editPhotoBase64 = "";
+function deleteTempPhoto(){
+  workerPhotoBase64 = "";
+  localStorage.removeItem("kaamgar_temp_photo");
+  const inp = document.getElementById("w-photo");
+  if(inp) inp.value = "";
+  const prev = document.getElementById("photo-preview");
+  if(prev) prev.src = "https://flaticon.com";
+}
+function editWorkerPrompt(id){
+  const w = cachedWorkers.find(x => x.id == id); if(!w) return;
+  document.getElementById("ed-id").value = w.id;
+  document.getElementById("ed-name").value = w.name;
+  document.getElementById("ed-cat").value = w.category;
+  document.getElementById("ed-area").value = w.area;
+  document.getElementById("ed-rate").value = w.rate;
+  editPhotoBase64 = w.photo || "";
+  const prev = document.getElementById("ed-photo-preview");
+  if(prev) prev.src = editPhotoBase64 || "https://flaticon.com";
+  document.getElementById("edit-modal").style.display = "flex";
+}
+function compressEditPhoto(input){
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement("canvas");
+      const maxW = 300, scale = maxW / img.width;
+      canvas.width = maxW; canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      editPhotoBase64 = canvas.toDataURL("image/jpeg", 0.6);
+      const prev = document.getElementById("ed-photo-preview");
+      if(prev) prev.src = editPhotoBase64;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function deleteEditPhoto(){
+  editPhotoBase64 = "";
+  const inp = document.getElementById("ed-photo");
+  if(inp) inp.value = "";
+  const prev = document.getElementById("ed-photo-preview");
+  if(prev) prev.src = "https://flaticon.com";
+}
+async function saveWorkerEdit(){
+  const id = document.getElementById("ed-id").value;
+  const phone = document.getElementById("ed-phone").value.trim();
+  const w = cachedWorkers.find(x => x.id == id);
+  if(!phone) return alert("रजिस्टर्ड मोबाइल नंबर डालें!");
+  if(!w || w.phone !== phone) return alert("❌ गलत नंबर!");
+  try {
+    await db.collection("workers").doc(id).update({
+      name: document.getElementById("ed-name").value.trim(),
+      category: document.getElementById("ed-cat").value.trim(),
+      area: document.getElementById("ed-area").value.trim(),
+      rate: document.getElementById("ed-rate").value.trim(),
+      photo: editPhotoBase64
+    });
+    alert("✅ अपडेट हो गया!");
+    document.getElementById("edit-modal").style.display = "none";
+    loadWorkers();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+}
