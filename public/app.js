@@ -399,3 +399,42 @@ postJob = async function(){
     loadJobs();
   } catch(e) { alert("❌ एरर: " + e.message); }
 };
+
+
+postJob = async function(){
+  const u = JSON.parse(localStorage.getItem("kaamgar_customer") || "null");
+  const title = document.getElementById("j-title").value.trim();
+  const category = document.getElementById("j-cat").value.trim();
+  const area = document.getElementById("j-area").value.trim();
+  const budget = document.getElementById("j-budget").value.trim();
+  const phone = document.getElementById("j-phone").value.trim() || (u ? u.phone : "");
+  const utrEl = document.getElementById("j-utr");
+  const utr = utrEl ? utrEl.value.trim() : "";
+
+  if(!title || title.length < 3) return alert("❌ कृपया काम का पूरा विवरण लिखें!");
+  if(!category) return alert("❌ कृपया काम की कैटेगरी चुनें!");
+  if(!area || area.length < 2) return alert("❌ कृपया अपना एरिया / शहर डालें!");
+  if(!budget || Number(budget) <= 0) return alert("❌ कृपया सही बजट / रेट (₹) डालें!");
+  if(!/^\d{10}$/.test(phone)) return alert("❌ कृपया सही 10-अंकों का मोबाइल नंबर डालें!");
+  if(!/^\d{12}$/.test(utr)) return alert("❌ बिना पेमेंट के काम पोस्ट नहीं होगा! कृपया ₹49 पेमेंट करके सही 12-अंकों का UTR नंबर डालें।");
+
+  try {
+    const dup = await db.collection("jobs").where("utr", "==", utr).get();
+    if(!dup.empty) return alert("❌ यह UTR नंबर पहले ही इस्तेमाल हो चुका है! कृपया नया पेमेंट करके सही UTR डालें।");
+
+    const d = {
+      title, category, area, budget, phone,
+      customerName: u ? u.name : "ग्राहक",
+      utr, is_urgent: true,
+      date: new Date().toLocaleDateString("hi-IN"),
+      createdAt: Date.now()
+    };
+    await db.collection("jobs").add(d);
+    await db.collection("revenue_logs").add({ amount: 49, source: "job_post", utr, createdAt: Date.now() });
+    alert("✅ ₹49 पेमेंट और काम पोस्ट सफल!");
+    document.getElementById("j-title").value = "";
+    document.getElementById("j-budget").value = "";
+    if(utrEl) utrEl.value = "";
+    loadJobs();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+};
