@@ -81,7 +81,23 @@ function renderJobs(){
 async function toggleJobUrgent(id,status){
   const password=document.getElementById("pass").value;
   const res=await fetch(API_URL+"/api/admin/job-urgent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status,password})});
-  if(res.ok)loadAll();else alert("पहले ऊपर सही Admin Password (1234) डालें!");
+  if(res.ok)
+async function adminEditWorker(id){
+  const password=document.getElementById("pass").value;
+  if(password!=="1234")return alert("पहले ऊपर Admin Password (1234) डालें!");
+  const w=allWorkers.find(x=>x.id==id);
+  if(!w)return;
+  const name=prompt("नया नाम:",w.name); if(name===null)return;
+  const category=prompt("काम (Category):",w.category); if(category===null)return;
+  const area=prompt("एरिया:",w.area); if(area===null)return;
+  const phone=prompt("मोबाइल नंबर:",w.phone); if(phone===null)return;
+  const rate=prompt("दिहाड़ी रेट (₹):",w.rate); if(rate===null)return;
+  const aadhaar=prompt("आधार नंबर:",w.aadhaar||""); if(aadhaar===null)return;
+  await fetch(API_URL+"/api/worker/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,name,category,area,phone,rate,aadhaar,password})});
+  alert("✅ जानकारी अपडेट हो गई!");
+  loadAll();
+}
+loadAll();else alert("पहले ऊपर सही Admin Password (1234) डालें!");
 }
 async function delJob(id){
   if(!confirm("पक्का डिलीट करना है?"))return;
@@ -126,7 +142,7 @@ document.getElementById('admin-list').innerHTML=filtered.map(w=>`
 <div style="margin-top:6px">
 <button style="background:#16a34a" onclick="toggleFeature('${w.id}',1)">⭐ Verify (₹49)</button>
 <button style="background:#f59e0b;color:#000" onclick="toggleFeature('${w.id}',0)">Normal</button>
-<button style="background:#dc2626" onclick="delWorker('${w.id}')">🗑️ डिलीट</button>
+<button style="background:#2563eb" onclick="adminEditWorker('${w.id}')">✏️ एडिट</button><button style="background:#dc2626" onclick="delWorker('${w.id}')">🗑️ डिलीट</button>
 </div>
 </div>`).join('');
 }

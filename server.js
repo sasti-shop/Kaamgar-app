@@ -151,4 +151,26 @@ app.post("/api/admin/job-delete", (req, res) => {
     res.json({ success: true });
 });
 
+
+app.post("/api/worker/edit", async (req, res) => {
+    const { id, phone, name, category, area, rate, aadhaar, password } = req.body;
+    let workers = await readDB("workers");
+    const idx = workers.findIndex(w => w.id == id);
+    if (idx === -1) return res.status(404).json({ error: "कारीगर नहीं मिला" });
+    if (password !== ADMIN_PASS && workers[idx].phone !== phone) {
+        return res.status(403).json({ error: "केवल रजिस्टर्ड मोबाइल नंबर या Admin ही एडिट कर सकता है" });
+    }
+    workers[idx] = {
+        ...workers[idx],
+        name: name || workers[idx].name,
+        category: category || workers[idx].category,
+        area: area || workers[idx].area,
+        phone: phone || workers[idx].phone,
+        rate: rate || workers[idx].rate,
+        aadhaar: aadhaar !== undefined ? aadhaar : workers[idx].aadhaar
+    };
+    await writeDB("workers", workers);
+    res.json({ success: true });
+});
+
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

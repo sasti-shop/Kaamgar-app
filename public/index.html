@@ -113,6 +113,26 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <div class="chat-messages" id="chat-messages"></div>
 <div class="chat-input-area"><input type="text" id="chat-sender" placeholder="नाम" style="max-width:90px"><input type="text" id="chat-input" placeholder="मैसेज लिखें..."><button onclick="sendMessage()" style="background:#2563eb;color:#fff;border:none;padding:0 15px;border-radius:8px;font-weight:bold">भेजें</button></div>
 </div>
+
+<div class="chat-modal" id="edit-modal" style="padding:16px;overflow-y:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h3 style="margin:0">✏️ प्रोफ़ाइल एडिट करें</h3>
+    <button onclick="document.getElementById('edit-modal').style.display='none'" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:6px">✕ बंद करें</button>
+  </div>
+  <input type="hidden" id="ed-id">
+  <label style="font-size:12px;color:#475569">रजिस्टर्ड मोबाइल नंबर (वेरिफिकेशन के लिए):</label>
+  <input type="tel" id="ed-phone" placeholder="अपना रजिस्टर्ड नंबर डालें">
+  <label style="font-size:12px;color:#475569">पूरा नाम:</label>
+  <input type="text" id="ed-name" placeholder="नया नाम">
+  <label style="font-size:12px;color:#475569">काम बदलें:</label>
+  <input type="text" id="ed-cat" placeholder="जैसे: मिस्त्री, प्लंबर, AC मैकेनिक">
+  <label style="font-size:12px;color:#475569">एरिया / शहर:</label>
+  <input type="text" id="ed-area" placeholder="नया एरिया">
+  <label style="font-size:12px;color:#475569">रोज़ाना रेट / दिहाड़ी (₹):</label>
+  <input type="number" id="ed-rate" placeholder="नया रेट (₹)">
+  <button class="btn-primary" onclick="saveWorkerEdit()">💾 बदलाव सेव करें</button>
+</div>
+
 <div class="bottom-nav">
 <div class="nav-item active" id="nav-find" onclick="switchTab('find')">🔍<br>खोजें</div>
 <div class="nav-item" id="nav-jobs" onclick="switchTab('jobs')">📢<br>काम</div>
@@ -188,6 +208,40 @@ async function loadJobs(){
 }
 
 loadJobs();
+
+let cachedWorkers = [];
+async function editWorkerPrompt(id){
+  const w = cachedWorkers.find(x => x.id == id);
+  if(!w) return;
+  document.getElementById("ed-id").value = w.id;
+  document.getElementById("ed-phone").value = "";
+  document.getElementById("ed-name").value = w.name;
+  document.getElementById("ed-cat").value = w.category;
+  document.getElementById("ed-area").value = w.area;
+  document.getElementById("ed-rate").value = w.rate;
+  document.getElementById("edit-modal").style.display = "flex";
+}
+async function saveWorkerEdit(){
+  const d = {
+    id: document.getElementById("ed-id").value,
+    phone: document.getElementById("ed-phone").value.trim(),
+    name: document.getElementById("ed-name").value.trim(),
+    category: document.getElementById("ed-cat").value.trim(),
+    area: document.getElementById("ed-area").value.trim(),
+    rate: document.getElementById("ed-rate").value.trim()
+  };
+  if(!d.phone) return alert("वेरिफिकेशन के लिए अपना रजिस्टर्ड मोबाइल नंबर डालें!");
+  const res = await fetch(API_URL + "/api/worker/edit", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d) });
+  const out = await res.json();
+  if(res.ok){
+    alert("✅ प्रोफ़ाइल अपडेट हो गई है!");
+    document.getElementById("edit-modal").style.display = "none";
+    loadWorkers();
+  } else {
+    alert("❌ " + (out.error || "गलत मोबाइल नंबर!"));
+  }
+}
+
 checkCustAuth();
   }
 }
@@ -201,7 +255,7 @@ checkCustAuth();
 async function loadWorkers(){
 const cat=document.getElementById('search-cat').value,area=document.getElementById('search-area').value,div=document.getElementById('workers-list');
 const res=await fetch(API_URL+'/api/workers?category='+encodeURIComponent(cat)+'&area='+encodeURIComponent(area));
-const list=await res.json();
+const list=await res.json();cachedWorkers=list;
 div.innerHTML=list.length?list.map(w=>`<div class="card ${w.is_featured?'featured':''}">${w.is_featured?'<span class="badge">⭐ VERIFIED</span><br>':''}<strong>${w.name}</strong> (${w.category})<br>📍 ${w.area} ${w.aadhaar && w.aadhaar.length>=12 ? "| 🪪 आधार लिंक" : ""} | 💰 ₹${w.rate}/दिन<div class="action-row"><a href="tel:${w.phone}" class="btn-call">📞 कॉल</a><button class="btn-chat" onclick="openChat('${w.id}','${w.name.replace(/'/g,'')}')">💬 चैट</button></div></div>`).join(''):'कोई कामगार नहीं मिला';
 }
 function openChat(id,name){currentChatId=id;document.getElementById('chat-title').innerText=name;document.getElementById('chat-modal').style.display='flex';loadMessages();chatInterval=setInterval(loadMessages,3000)}
