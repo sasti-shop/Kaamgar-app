@@ -80,3 +80,77 @@ if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App)
 loadJoinDraft();
 const savedTab = localStorage.getItem("kaamgar_active_tab");
 if(savedTab && localStorage.getItem("kaamgar_customer")) switchTab(savedTab);
+
+
+function compressPhoto(input){
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement("canvas");
+      const maxW = 300, scale = maxW / img.width;
+      canvas.width = maxW; canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      workerPhotoBase64 = canvas.toDataURL("image/jpeg", 0.6);
+      localStorage.setItem("kaamgar_temp_photo", workerPhotoBase64);
+      const prev = document.getElementById("photo-preview");
+      if(prev){ prev.src = workerPhotoBase64; prev.style.display = "block"; }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+const savedTempPhoto = localStorage.getItem("kaamgar_temp_photo");
+if(savedTempPhoto){
+  workerPhotoBase64 = savedTempPhoto;
+  const prev = document.getElementById("photo-preview");
+  if(prev) prev.src = savedTempPhoto;
+}
+async function deleteWorkerProfile(){
+  const id = document.getElementById("ed-id").value;
+  const phone = document.getElementById("ed-phone").value.trim();
+  const w = cachedWorkers.find(x => x.id == id);
+  if(!phone) return alert("डिलीट करने के लिए अपना रजिस्टर्ड मोबाइल नंबर डालें!");
+  if(!w || w.phone !== phone) return alert("❌ गलत मोबाइल नंबर!");
+  if(!confirm("क्या आप वाकई अपनी कारीगर प्रोफ़ाइल हमेशा के लिए डिलीट करना चाहते हैं?")) return;
+  try {
+    await db.collection("workers").doc(id).delete();
+    alert("🗑️ आपकी प्रोफ़ाइल डिलीट कर दी गई है!");
+    document.getElementById("edit-modal").style.display = "none";
+    loadWorkers();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+}
+function openCustEdit(){
+  const u = JSON.parse(localStorage.getItem("kaamgar_customer") || "null");
+  if(!u) return;
+  document.getElementById("ce-name").value = u.name || "";
+  document.getElementById("ce-area").value = u.city || "";
+  document.getElementById("cust-edit-modal").style.display = "flex";
+}
+async function saveCustEdit(){
+  const u = JSON.parse(localStorage.getItem("kaamgar_customer") || "null");
+  if(!u) return;
+  const name = document.getElementById("ce-name").value.trim();
+  const city = document.getElementById("ce-area").value.trim();
+  if(!name) return alert("नाम डालें!");
+  try {
+    await db.collection("customers").doc(u.phone).set({ name, phone: u.phone, city, updatedAt: Date.now() }, { merge: true });
+    localStorage.setItem("kaamgar_customer", JSON.stringify({ name, phone: u.phone, city }));
+    document.getElementById("cust-edit-modal").style.display = "none";
+    alert("✅ प्रोफ़ाइल अपडेट हो गई!");
+    checkCustAuth();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+}
+async function deleteCustProfile(){
+  const u = JSON.parse(localStorage.getItem("kaamgar_customer") || "null");
+  if(!u) return;
+  if(!confirm("क्या आप वाकई अपना ग्राहक अकाउंट हमेशा के लिए डिलीट करना चाहते हैं?")) return;
+  try {
+    await db.collection("customers").doc(u.phone).delete();
+    localStorage.removeItem("kaamgar_customer");
+    document.getElementById("cust-edit-modal").style.display = "none";
+    alert("🗑️ आपका अकाउंट डिलीट हो गया है!");
+    checkCustAuth();
+  } catch(e) { alert("❌ एरर: " + e.message); }
+}

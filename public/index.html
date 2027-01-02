@@ -94,7 +94,7 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <h3>👷 नया रजिस्ट्रेशन</h3>
 
 <div style="text-align:center;margin-bottom:10px;background:#f8fafc;padding:10px;border-radius:10px;border:1px dashed #2563eb">
-  <img id="photo-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23cbd5e1'/><text x='50' y='62' font-size='40' text-anchor='middle'>👷</text></svg>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #2563eb;display:block;margin:0 auto 6px">
+  <img id="photo-preview" src="https://flaticon.com" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #2563eb;display:block;margin:0 auto 6px"><circle cx='50' cy='50' r='50' fill='%23cbd5e1'/><text x='50' y='62' font-size='40' text-anchor='middle'>👷</text></svg>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #2563eb;display:block;margin:0 auto 6px">
   <label for="w-photo" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer">📸 लाइव फ़ोटो खींचें (Camera)</label>
   <input type="file" id="w-photo" accept="image/*" capture="user" onchange="compressPhoto(this)" style="display:none">
 </div>
@@ -142,9 +142,22 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
   <input type="text" id="ed-area" placeholder="नया एरिया">
   <label style="font-size:12px;color:#475569">रोज़ाना रेट / दिहाड़ी (₹):</label>
   <input type="number" id="ed-rate" placeholder="नया रेट (₹)">
-  <button class="btn-primary" onclick="saveWorkerEdit()">💾 बदलाव सेव करें</button>
+  <button class="btn-primary" onclick="saveWorkerEdit()">💾 बदलाव सेव करें</button><button onclick="deleteWorkerProfile()" style="width:100%;background:#dc2626;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer">🗑️ प्रोफ़ाइल डिलीट करें</button>
 </div>
 
+
+<div class="chat-modal" id="cust-edit-modal" style="padding:16px;overflow-y:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h3 style="margin:0">✏️ ग्राहक प्रोफ़ाइल एडिट करें</h3>
+    <button onclick="document.getElementById('cust-edit-modal').style.display='none'" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:6px">X बंद करें</button>
+  </div>
+  <label style="font-size:12px;color:#475569">आपका नाम:</label>
+  <input type="text" id="ce-name" placeholder="नया नाम">
+  <label style="font-size:12px;color:#475569">शहर / एरिया:</label>
+  <input type="text" id="ce-area" placeholder="शहर या एरिया">
+  <button class="btn-primary" onclick="saveCustEdit()">💾 बदलाव सेव करें</button>
+  <button onclick="deleteCustProfile()" style="width:100%;background:#dc2626;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer">🗑️ ग्राहक अकाउंट डिलीट करें</button>
+</div>
 <div class="bottom-nav">
 <div class="nav-item active" id="nav-find" onclick="switchTab('find')">🔍<br>खोजें</div>
 <div class="nav-item" id="nav-jobs" onclick="switchTab('jobs')">📢<br>काम</div>
