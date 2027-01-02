@@ -106,7 +106,9 @@ app.post('/api/admin/delete', (req, res) => {
 
 const CUST_FILE = "./customers.json";
 app.post("/api/customer/login", (req, res) => {
-    const { name, phone, area } = req.body;
+    const { name, phone, area, otp } = req.body;
+    if (!otpStore[phone] || otpStore[phone].otp !== String(otp) || Date.now() > otpStore[phone].exp) return res.status(400).json({ error: "गलत या एक्सपायर OTP!" });
+    delete otpStore[phone];
     if (!name || !phone || phone.length < 10) return res.status(400).json({ error: "सही नाम और 10-अंकों का नंबर डालें" });
     let custs = readJSON(CUST_FILE);
     let user = custs.find(c => c.phone === phone);

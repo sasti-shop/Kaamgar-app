@@ -39,7 +39,13 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
   <input type="text" id="c-name" placeholder="आपका पूरा नाम">
   <input type="tel" id="c-phone" placeholder="10-अंकों का मोबाइल नंबर">
   <input type="text" id="c-area" placeholder="आपका शहर / एरिया">
-  <button class="btn-primary" onclick="customerLogin()">🔓 लॉगिन करें और कामगार देखें</button>
+  
+<button id="send-otp-btn" class="btn-primary" style="background:#0d9488" onclick="sendLoginOtp()">📩 OTP भेजें</button>
+<div id="otp-verify-area" style="display:none;margin-top:8px">
+  <input type="number" id="c-otp" placeholder="🔢 6-अंकों का OTP डालें">
+  <button class="btn-primary" onclick="customerLogin()">✅ OTP वेरिफाई करें और लॉगिन करें</button>
+</div>
+
 </div>
 <div id="find-protected" style="display:none">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;background:#e0e7ff;padding:8px 12px;border-radius:8px">
@@ -189,14 +195,32 @@ function checkCustAuth(){
     document.getElementById("find-protected").style.display = "none";
   }
 }
+
+async function sendLoginOtp(){
+  const name = document.getElementById("c-name").value.trim();
+  const phone = document.getElementById("c-phone").value.trim();
+  if(!name || phone.length < 10) return alert("कृपया नाम और 10-अंकों का सही मोबाइल नंबर डालें!");
+  const res = await fetch(API_URL + "/api/send-otp", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ phone })
+  });
+  const data = await res.json();
+  if(data.success){
+    alert("📩 आपका OTP भेजा गया है! (टेस्टिंग OTP: " + data.demoOtp + ")");
+    document.getElementById("otp-verify-area").style.display = "block";
+    document.getElementById("send-otp-btn").innerText = "🔄 दोबारा OTP भेजें";
+  }
+}
+
 async function customerLogin(){
   const name = document.getElementById("c-name").value.trim();
   const phone = document.getElementById("c-phone").value.trim();
   const area = document.getElementById("c-area").value.trim();
+  const otp = document.getElementById("c-otp").value.trim();
   if(!name || phone.length < 10) return alert("कृपया अपना सही नाम और 10-अंकों का मोबाइल नंबर डालें!");
   const res = await fetch(API_URL + "/api/customer/login", {
     method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({ name, phone, area })
+    body: JSON.stringify({ name, phone, area, otp })
   });
   const data = await res.json();
   if(data.success){
