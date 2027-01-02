@@ -5,179 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard - कामगार ऐप</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:sans-serif;padding:12px;background:#f1f5f9;margin:0;color:#1e293b}
+*{box-sizing:border-box}body{font-family:sans-serif;padding:12px;background:#f1f5f9;margin:0;color:#1e293b}
 .topbar{background:#1e293b;color:#fff;padding:15px;border-radius:12px;margin-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
 .stat-box{background:#fff;padding:12px 8px;border-radius:10px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,0.05)}
-.stat-num{font-size:20px;font-weight:bold;color:#2563eb}
-.stat-lbl{font-size:11px;color:#64748b;margin-top:2px}
+.stat-num{font-size:20px;font-weight:bold;color:#2563eb}.stat-lbl{font-size:11px;color:#64748b;margin-top:2px}
 .card{background:#fff;padding:12px;border-radius:10px;margin-bottom:10px;box-shadow:0 2px 5px rgba(0,0,0,0.05)}
 button{padding:8px 12px;border:none;border-radius:6px;color:#fff;font-weight:bold;cursor:pointer;margin:3px 2px;font-size:13px}
-input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+input,textarea{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
 .chat-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;max-height:180px;overflow-y:auto;margin:8px 0;font-size:13px}
 </style>
 </head>
 <body>
-
-<div class="topbar">
-<h2 style="margin:0 0 8px;font-size:18px">📊 KaamgarApp Admin Dashboard</h2>
-<div style="display:flex;gap:6px">
-<input type="password" id="pass" placeholder="Admin Password (1234)" style="flex:1">
-<button style="background:#2563eb" onclick="loadAll()">🔓 लॉगिन / रिफ्रेश</button>
-</div>
-</div>
-
+<div class="topbar"><h2 style="margin:0 0 8px;font-size:18px">📊 KaamgarApp Firebase Admin</h2><div style="display:flex;gap:6px"><input type="password" id="pass" placeholder="Admin Password (1234)" style="flex:1"><button style="background:#2563eb" onclick="loadAll()">🔓 लॉगिन / रिफ्रेश</button></div></div>
 <div class="stats">
-<div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">कुल कारीगर</div></div><div class="stat-box"><div class="stat-num" id="st-cust" style="color:#0d9488">0</div><div class="stat-lbl">कुल ग्राहक</div></div>
+<div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">कुल कारीगर</div></div>
+<div class="stat-box"><div class="stat-num" id="st-cust" style="color:#0d9488">0</div><div class="stat-lbl">कुल ग्राहक</div></div>
 <div class="stat-box"><div class="stat-num" id="st-feat" style="color:#f59e0b">0</div><div class="stat-lbl">⭐ Featured</div></div>
 <div class="stat-box"><div class="stat-num" id="st-earn" style="color:#16a34a">₹0</div><div class="stat-lbl">कुल कमाई</div></div>
 </div>
-
-<div class="card" style="border:2px solid #2563eb">
-<h4 style="margin:0 0 6px">💬 कस्टमर सपोर्ट चैट (Live)</h4>
-<div class="chat-box" id="admin-chat">मैसेज लोड हो रहे हैं...</div>
-<div style="display:flex;gap:6px">
-<input type="text" id="reply-txt" placeholder="यूज़र को जवाब लिखें..." style="flex:1">
-<button style="background:#16a34a" onclick="sendReply()">भेजें</button>
-</div>
-</div>
-
-
-<div style="display:flex;gap:8px;margin-bottom:10px">
-  <button style="flex:1;background:#2563eb;padding:10px" onclick="showSection('workers')">👷 कारीगर लिस्ट</button>
-  <button style="flex:1;background:#0d9488;padding:10px" onclick="showSection('customers')">👥 ग्राहक</button><button style="flex:1;background:#d97706;padding:10px" onclick="showSection('jobs')">📢 काम (Jobs)</button>
-</div>
-<div id="cust-section" style="display:none"></div>
-<div id="jobs-section" style="display:none"></div>
+<div class="card" style="border:2px solid #d97706"><h4 style="margin:0 0 6px">📢 ऐप विज्ञापन बैनर बदलें</h4><input type="text" id="ad-in-txt" placeholder="विज्ञापन का मैसेज..." style="width:100%;margin-bottom:6px"><div style="display:flex;gap:6px"><input type="tel" id="ad-in-ph" placeholder="फ़ोन नंबर" style="flex:1"><button style="background:#d97706" onclick="saveAd()">अपडेट</button></div></div>
+<div class="card" style="border:2px solid #2563eb"><div style="display:flex;justify-content:space-between;align-items:center"><h4 style="margin:0">💬 कस्टमर सपोर्ट चैट</h4><button style="background:#dc2626;padding:5px 10px" onclick="clearSupportChat()">🗑️ साफ़ करें</button></div><div class="chat-box" id="admin-chat">लोड हो रहा है...</div><div style="display:flex;gap:6px"><input type="text" id="reply-txt" placeholder="जवाब लिखें..." style="flex:1"><button style="background:#16a34a" onclick="sendReply()">भेजें</button></div></div>
+<div style="display:flex;gap:6px;margin-bottom:10px"><button style="flex:1;background:#2563eb;padding:10px" onclick="showSection('workers')">👷 कारीगर</button><button style="flex:1;background:#0d9488;padding:10px" onclick="showSection('customers')">👥 ग्राहक</button><button style="flex:1;background:#d97706;padding:10px" onclick="showSection('jobs')">📢 काम</button></div>
+<div id="cust-section" style="display:none"></div><div id="jobs-section" style="display:none"></div>
 <div id="worker-section">
-<div class="card">
-<input type="text" id="admin-search" placeholder="🔍 नाम, फ़ोन या UTR से कारीगर खोजें..." onkeyup="renderList()" style="width:100%">
-</div>
-
+<div class="card" style="border:2px solid #16a34a"><h4 style="margin:0 0 6px;color:#15803d">📥 एक साथ लिस्ट अपलोड करें</h4><textarea id="bulk-txt" rows="3" style="width:100%" placeholder="नाम, काम, एरिया, नंबर, रेट"></textarea><button style="background:#16a34a;width:100%;margin-top:6px" onclick="uploadBulk()">🚀 अपलोड करें</button></div>
+<div class="card"><input type="text" id="admin-search" placeholder="🔍 नाम, फ़ोन या UTR से खोजें..." onkeyup="renderList()" style="width:100%"></div>
 <div id="admin-list"></div>
 </div>
-
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 <script>
-const API_URL = "https://" + "kaamgar-app" + ".onrender.com";
-let allWorkers = [];
-
-let allCustomers = [];
-
-let allJobs = [];
-function renderJobs(){
-  document.getElementById("jobs-section").innerHTML = allJobs.length ? allJobs.map(j => `
-    <div class="card" style="border-left:4px solid ${j.is_urgent?"#dc2626":"#0d9488"}">
-      <strong>${j.title}</strong> (${j.category} - ${j.area})<br>
-      👤 ${j.customerName} | 📞 ${j.phone} | 💰 ${j.budget}<br>
-      💳 <strong>UTR:</strong> <span style="color:#2563eb">${j.utr||"कोई पेमेंट नहीं"}</span><br>
-      <div style="margin-top:6px">
-        <button style="background:#16a34a" onclick="toggleJobUrgent('${j.id}',1)">🚨 Urgent करें (₹49)</button>
-        <button style="background:#f59e0b;color:#000" onclick="toggleJobUrgent('${j.id}',0)">Normal</button>
-        <button style="background:#dc2626" onclick="delJob('${j.id}')">🗑️ डिलीट</button>
-      </div>
-    </div>`).join("") : "<div class='card'>अभी कोई काम पोस्ट नहीं हुआ है।</div>";
-}
-async function toggleJobUrgent(id,status){
-  const password=document.getElementById("pass").value;
-  const res=await fetch(API_URL+"/api/admin/job-urgent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status,password})});
-  if(res.ok)
-async function adminEditWorker(id){
-  const password=document.getElementById("pass").value;
-  if(password!=="1234")return alert("पहले ऊपर Admin Password (1234) डालें!");
-  const w=allWorkers.find(x=>x.id==id);
-  if(!w)return;
-  const name=prompt("नया नाम:",w.name); if(name===null)return;
-  const category=prompt("काम (Category):",w.category); if(category===null)return;
-  const area=prompt("एरिया:",w.area); if(area===null)return;
-  const phone=prompt("मोबाइल नंबर:",w.phone); if(phone===null)return;
-  const rate=prompt("दिहाड़ी रेट (₹):",w.rate); if(rate===null)return;
-  const aadhaar=prompt("आधार नंबर:",w.aadhaar||""); if(aadhaar===null)return;
-  await fetch(API_URL+"/api/worker/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,name,category,area,phone,rate,aadhaar,password})});
-  alert("✅ जानकारी अपडेट हो गई!");
-  loadAll();
-}
-loadAll();else alert("पहले ऊपर सही Admin Password (1234) डालें!");
-}
-async function delJob(id){
-  if(!confirm("पक्का डिलीट करना है?"))return;
-  const password=document.getElementById("pass").value;
-  const res=await fetch(API_URL+"/api/admin/job-delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,password})});
-  if(res.ok)loadAll();else alert("पहले ऊपर सही Admin Password (1234) डालें!");
-}
-
-function showSection(sec){
-  document.getElementById("worker-section").style.display = sec==="workers" ? "block" : "none";
-  document.getElementById("cust-section").style.display = sec==="customers" ? "block" : "none";
-  document.getElementById("jobs-section").style.display = sec==="jobs" ? "block" : "none";
-}
-function renderCustomers(){
-  document.getElementById("cust-section").innerHTML = allCustomers.length ? allCustomers.map(c => `
-    <div class="card" style="border-left:4px solid #0d9488">
-      <strong>👤 ${c.name}</strong> <small style="color:#64748b">(${c.joined || ""})</small><br>
-      📞 <a href="tel:${c.phone}" style="color:#2563eb;font-weight:bold;text-decoration:none">${c.phone}</a> &nbsp;|&nbsp; 📍 ${c.area || "एरिया नहीं दिया"}
-    </div>`).join("") : "<div class='card'>अभी तक किसी ग्राहक ने लॉगिन नहीं किया है।</div>";
-}
-
-
+firebase.initializeApp({ apiKey: "AIzaSyATOkgU5o4E31VSY7OLBvpsTcwzH7UC5Rg", authDomain: "kaamgarapp.firebaseapp.com", projectId: "kaamgarapp" });
+const db = firebase.firestore();
+let allWorkers = [], allCustomers = [], allJobs = [];
+function chk(){ if(document.getElementById("pass").value!=="1234"){ alert("पहले ऊपर Admin Password (1234) डालें!"); return false; } return true; }
+function showSection(s){ document.getElementById("worker-section").style.display=s==="workers"?"block":"none"; document.getElementById("cust-section").style.display=s==="customers"?"block":"none"; document.getElementById("jobs-section").style.display=s==="jobs"?"block":"none"; }
 async function loadAll(){
-const res=await fetch(API_URL+'/api/workers');
-allWorkers=await res.json();
-const featCount=allWorkers.filter(w=>w.is_featured).length;
-document.getElementById('st-total').innerText=allWorkers.length;
-document.getElementById('st-feat').innerText=featCount;
-const totalEarn=allWorkers.filter(w=>w.is_featured).reduce((s,w)=>s+(Number(w.plan)||49),0);fetch(API_URL+"/api/jobs").then(r=>r.json()).then(j=>{allJobs=j;renderJobs();const jobEarn=j.filter(x=>x.is_urgent).length*49;document.getElementById("st-earn").innerText="₹"+(totalEarn+jobEarn);});
-renderList();
-fetch(API_URL+"/api/customers").then(r=>r.json()).then(c=>{allCustomers=c;document.getElementById("st-cust").innerText=c.length;renderCustomers();});loadSupportChat();
+  const [wS, cS, jS] = await Promise.all([db.collection("workers").get(), db.collection("customers").get(), db.collection("jobs").get()]);
+  allWorkers = wS.docs.map(d=>d.data()); allCustomers = cS.docs.map(d=>d.data()); allJobs = jS.docs.map(d=>d.data());
+  const feat = allWorkers.filter(w=>w.is_featured);
+  const earn = feat.reduce((s,w)=>s+(Number(w.plan)||49),0) + (allJobs.filter(j=>j.is_urgent).length*49);
+  document.getElementById("st-total").innerText=allWorkers.length; document.getElementById("st-cust").innerText=allCustomers.length;
+  document.getElementById("st-feat").innerText=feat.length; document.getElementById("st-earn").innerText="₹"+earn;
+  renderList(); renderCustomers(); renderJobs();
 }
-
 function renderList(){
-const q=document.getElementById('admin-search').value.toLowerCase();
-const filtered=allWorkers.filter(w=>(w.name+w.phone+w.area+w.utr).toLowerCase().includes(q));
-document.getElementById('admin-list').innerHTML=filtered.map(w=>`
-<div class="card" style="border-left:4px solid ${w.is_featured?'#f59e0b':'#cbd5e1'}">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-  ${w.photo ? `<img src="${w.photo}" style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #2563eb">` : `<div style="width:55px;height:55px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:24px">👷</div>`}
-  <div><strong>${w.name}</strong> (${w.category} - ${w.area})<br>
-📞 ${w.phone} | 🪪 आधार: <strong>${w.aadhaar || "नहीं दिया"}</strong> | 💰 ₹${w.rate}/दिन<br>
-📦 <strong>प्लान:</strong> ₹${w.plan||49} ${w.expires_at?`(वैधता: ${w.expires_at})`:``}<br>💳 <strong>UTR:</strong> <span style="color:#2563eb">${w.utr||'कोई पेमेंट नहीं'}</span><br>
-<div style="margin-top:6px">
-<button style="background:#16a34a" onclick="toggleFeature('${w.id}',1)">⭐ Verify (₹49)</button>
-<button style="background:#f59e0b;color:#000" onclick="toggleFeature('${w.id}',0)">Normal</button>
-<button style="background:#2563eb" onclick="adminEditWorker('${w.id}')">✏️ एडिट</button><button style="background:#dc2626" onclick="delWorker('${w.id}')">🗑️ डिलीट</button>
-</div>
-</div>`).join('');
+  const q=document.getElementById("admin-search").value.toLowerCase();
+  document.getElementById("admin-list").innerHTML=allWorkers.filter(w=>(w.name+w.phone+w.area+w.utr).toLowerCase().includes(q)).map(w=>`<div class="card" style="border-left:4px solid ${w.is_featured?'#f59e0b':'#cbd5e1'}"><div style="display:flex;align-items:center;gap:10px">${w.photo?`<img src="${w.photo}" style="width:50px;height:50px;border-radius:50%;object-fit:cover">`:'👷'}<div><strong>${w.name}</strong> (${w.category} - ${w.area})<br>📞 ${w.phone} | 🪪 ${w.aadhaar||'नहीं'} | 💰 ₹${w.rate}<br>📦 प्लान: ₹${w.plan||49} ${w.expires_at?`(${w.expires_at})`:''} | 💳 UTR: <strong>${w.utr||'नहीं'}</strong></div></div><div style="margin-top:6px"><button style="background:#16a34a" onclick="togF('${w.id}',1)">⭐ Verify</button><button style="background:#f59e0b;color:#000" onclick="togF('${w.id}',0)">Normal</button><button style="background:#dc2626" onclick="delW('${w.id}')">🗑️</button></div></div>`).join("");
 }
-
-async function toggleFeature(id,status){
-const password=document.getElementById('pass').value;
-const res=await fetch(API_URL+'/api/admin/feature',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status,password})});
-if(res.ok)loadAll();else alert('पहले ऊपर सही Admin Password (1234) डालें!');
-}
-
-async function delWorker(id){
-if(!confirm('पक्का डिलीट करना है?'))return;
-const password=document.getElementById('pass').value;
-const res=await fetch(API_URL+'/api/admin/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,password})});
-if(res.ok)loadAll();else alert('पहले ऊपर सही Admin Password (1234) डालें!');
-}
-
-async function loadSupportChat(){
-const res=await fetch(API_URL+'/api/chat/admin_support'),msgs=await res.json();
-document.getElementById('admin-chat').innerHTML=msgs.length?msgs.map(m=>`<div style="margin-bottom:5px"><strong>${m.sender}:</strong> ${m.text} <small style="color:#64748b">(${m.time})</small></div>`).join(''):'अभी कोई सपोर्ट मैसेज नहीं है।';
-}
-
-async function sendReply(){
-const password=document.getElementById('pass').value;
-if(password!=='1234')return alert('पहले ऊपर Admin Password (1234) डालें!');
-const inp=document.getElementById('reply-txt'),text=inp.value.trim();
-if(!text)return;inp.value='';
-await fetch(API_URL+'/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workerId:'admin_support',sender:'Admin (सपोर्ट)',text})});
-loadSupportChat();
-}
-
+function renderCustomers(){ document.getElementById("cust-section").innerHTML=allCustomers.map(c=>`<div class="card"><strong>👤 ${c.name}</strong> (${c.joined})<br>📞 <a href="tel:${c.phone}">${c.phone}</a> | 📍 ${c.area}</div>`).join(""); }
+function renderJobs(){ document.getElementById("jobs-section").innerHTML=allJobs.map(j=>`<div class="card"><strong>${j.title}</strong> (${j.area})<br>👤 ${j.customerName} | 📞 ${j.phone} | UTR: ${j.utr||'नहीं'}<br><button style="background:#16a34a" onclick="togJ('${j.id}',1)">🚨 Urgent</button><button style="background:#dc2626" onclick="delJ('${j.id}')">🗑️</button></div>`).join(""); }
+async function togF(id,st){ if(!chk())return; const w=allWorkers.find(x=>x.id==id); const m=w.plan==150?3:(w.plan==100?2:1); const exp=st?new Date(Date.now()+m*30*86400000).toLocaleDateString("hi-IN"):""; const expTs=st?Date.now()+m*30*86400000:0; await db.collection("workers").doc(String(id)).update({is_featured:st,expires_at:exp,exp_ts:expTs}); loadAll(); }
+async function delW(id){ if(!chk()||!confirm("डिलीट करें?"))return; await db.collection("workers").doc(String(id)).delete(); loadAll(); }
+async function togJ(id,st){ if(!chk())return; await db.collection("jobs").doc(String(id)).update({is_urgent:st}); loadAll(); }
+async function delJ(id){ if(!chk()||!confirm("डिलीट करें?"))return; await db.collection("jobs").doc(String(id)).delete(); loadAll(); }
+async function saveAd(){ if(!chk())return; await db.collection("settings").doc("ad").set({text:document.getElementById("ad-in-txt").value,phone:document.getElementById("ad-in-ph").value}); alert("✅ बैनर अपडेट!"); }
+async function uploadBulk(){ if(!chk())return; const lines=document.getElementById("bulk-txt").value.trim().split("\n"); for(let l of lines){ const p=l.split(",").map(s=>s.trim()); if(p.length>=4){ const id=Date.now().toString()+Math.floor(Math.random()*99); await db.collection("workers").doc(id).set({id,name:p[0],category:p[1],area:p[2],phone:p[3],rate:p[4]||"500",plan:49,utr:"",aadhaar:"",photo:"",is_featured:0}); } } alert("✅ अपलोड पूरा!"); document.getElementById("bulk-txt").value=""; loadAll(); }
+db.collection("chats").doc("admin_support").collection("messages").orderBy("ts").onSnapshot(s=>{ document.getElementById("admin-chat").innerHTML=s.docs.map(d=>`<div><strong>${d.data().sender}:</strong> ${d.data().text}</div>`).join("")||"कोई मैसेज नहीं"; });
+async function sendReply(){ if(!chk())return; const inp=document.getElementById("reply-txt"); if(!inp.value.trim())return; await db.collection("chats").doc("admin_support").collection("messages").add({sender:"Admin",text:inp.value.trim(),ts:Date.now()}); inp.value=""; }
+async function clearSupportChat(){ if(!chk()||!confirm("साफ़ करें?"))return; const s=await db.collection("chats").doc("admin_support").collection("messages").get(); s.forEach(d=>d.ref.delete()); }
 loadAll();
-setInterval(loadSupportChat,4000);
 </script>
 </body>
 </html>
