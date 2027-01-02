@@ -197,19 +197,27 @@ function checkCustAuth(){
 }
 
 async function sendLoginOtp(){
+  const btn = document.getElementById("send-otp-btn");
   const name = document.getElementById("c-name").value.trim();
   const phone = document.getElementById("c-phone").value.trim();
   if(!name || phone.length < 10) return alert("कृपया नाम और 10-अंकों का सही मोबाइल नंबर डालें!");
-  const res = await fetch(API_URL + "/api/send-otp", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({ phone })
-  });
-  const data = await res.json();
-  if(data.success){
-    alert("📩 आपका OTP भेजा गया है! (टेस्टिंग OTP: " + data.demoOtp + ")");
-    document.getElementById("otp-verify-area").style.display = "block";
-    document.getElementById("send-otp-btn").innerText = "🔄 दोबारा OTP भेजें";
+  btn.disabled = true; btn.innerText = "⏳ सर्वर जुड़ रहा है (30 सेकंड रुकें)...";
+  try {
+    const res = await fetch(API_URL + "/api/send-otp", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ phone })
+    });
+    const data = await res.json();
+    if(data.success){
+      alert("📩 आपका OTP: " + data.demoOtp);
+      document.getElementById("otp-verify-area").style.display = "block";
+      btn.innerText = "🔄 दोबारा OTP भेजें";
+    } else { alert("❌ " + (data.error || "सर्वर एरर")); btn.innerText = "📩 OTP भेजें"; }
+  } catch(e) {
+    alert("⚠️ सर्वर जाग रहा है, कृपया 10 सेकंड बाद दोबारा बटन दबाएं!");
+    btn.innerText = "📩 OTP भेजें";
   }
+  btn.disabled = false;
 }
 
 async function customerLogin(){
