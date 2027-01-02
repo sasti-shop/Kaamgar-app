@@ -301,3 +301,23 @@ postJob = async function(){
     await addPermanentRevenue(49, "urgent_job", utrVal);
   }
 };
+
+
+const ADMIN_PHONE = "7983507877";
+function toggleAdminButton(){
+  const u = JSON.parse(localStorage.getItem("kaamgar_customer") || "null");
+  const isAdmin = u && u.phone === ADMIN_PHONE;
+  document.querySelectorAll("a, button").forEach(el => {
+    const href = el.getAttribute("href") || "";
+    const txt = el.innerText || "";
+    if(href.includes("admin.html") || txt.toLowerCase().includes("admin")){
+      el.style.display = isAdmin ? "" : "none";
+    }
+  });
+}
+const _origCheckCustAuth = checkCustAuth;
+checkCustAuth = function(){
+  _origCheckCustAuth();
+  toggleAdminButton();
+};
+toggleAdminButton();
