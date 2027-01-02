@@ -86,6 +86,12 @@ input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px s
 <div id="tab-join" style="display:none">
 <div class="card">
 <h3>👷 नया रजिस्ट्रेशन</h3>
+
+<div style="text-align:center;margin-bottom:10px;background:#f8fafc;padding:10px;border-radius:10px;border:1px dashed #2563eb">
+  <img id="photo-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23cbd5e1'/><text x='50' y='62' font-size='40' text-anchor='middle'>👷</text></svg>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #2563eb;display:block;margin:0 auto 6px">
+  <label for="w-photo" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer">📸 लाइव फ़ोटो खींचें (Camera)</label>
+  <input type="file" id="w-photo" accept="image/*" capture="user" onchange="compressPhoto(this)" style="display:none">
+</div>
 <input type="text" id="w-name" placeholder="पूरा नाम">
 <select id="w-cat"><option value="मिस्त्री">मिस्त्री</option><option value="मज़दूर">मज़दूर</option><option value="प्लंबर">प्लंबर</option><option value="इलेक्ट्रीशियन">इलेक्ट्रीशियन</option></select>
 <input type="text" id="w-area" placeholder="आपका एरिया">
@@ -144,8 +150,29 @@ const API_URL = "https://" + "kaamgar-app" + ".onrender.com";
 let currentChatId = null, chatInterval = null;
 function updateUpi(){const p=document.getElementById('w-plan').value,b=document.getElementById('upi-btn');b.href='upi://pay?pa=nitinkuma7877@ybl&pn=KaamgarApp&am='+p+'&cu=INR';b.innerText='💳 ₹'+p+' UPI पेमेंट करें';}
 function switchTab(t){['find','jobs','join','help'].forEach(x=>{document.getElementById('tab-'+x).style.display=(x===t)?'block':'none';document.getElementById('nav-'+x).classList.toggle('active',x===t)})}
+
+let workerPhotoBase64 = "";
+function compressPhoto(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement("canvas");
+      canvas.width = 200; canvas.height = 200;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 200, 200);
+      workerPhotoBase64 = canvas.toDataURL("image/jpeg", 0.7);
+      document.getElementById("photo-preview").src = workerPhotoBase64;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 async function registerWorker(){
-const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),aadhaar:document.getElementById('w-aadhaar').value.trim(),rate:document.getElementById('w-rate').value.trim(),plan:document.getElementById('w-plan').value,utr:document.getElementById('w-utr').value.trim()};
+const d={name:document.getElementById('w-name').value.trim(),category:document.getElementById('w-cat').value,area:document.getElementById('w-area').value.trim(),phone:document.getElementById('w-phone').value.trim(),aadhaar:document.getElementById('w-aadhaar').value.trim(),photo:workerPhotoBase64,rate:document.getElementById('w-rate').value.trim(),plan:document.getElementById('w-plan').value,utr:document.getElementById('w-utr').value.trim()};
 if(!d.name||!d.phone)return alert('नाम और फ़ोन ज़रूरी है');
 await fetch(API_URL+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
 alert('सफल!');switchTab('find');

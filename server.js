@@ -8,7 +8,7 @@ const DB_FILE = './workers.json';
 const CHAT_FILE = './messages.json';
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "5mb" }));
 app.use(express.static('public'));
 
 function readJSON(file) {
@@ -20,7 +20,7 @@ function writeJSON(file, data) {
 }
 
 app.post('/api/register', (req, res) => {
-    const { name, category, area, phone, rate, plan, utr, aadhaar } = req.body;
+    const { name, category, area, phone, rate, plan, utr, aadhaar, photo } = req.body;
     const workers = readJSON(DB_FILE);
     const newWorker = {
         id: Date.now(),
@@ -28,6 +28,7 @@ app.post('/api/register', (req, res) => {
         plan: Number(plan) || 49,
         utr: utr || '',
         aadhaar: aadhaar || '',
+        photo: photo || '',
         is_featured: 0,
         expires_at: '', exp_ts: 0
     };
